@@ -444,7 +444,7 @@ function default_db() {
                 'id' => 1,
                 'firstName' => 'مدیر',
                 'lastName' => 'سایت',
-                'phone' => '09109973428',
+                'phone' => '09104750001',
                 'email' => null,
                 'google_id' => null,
                 'password_hash' => NEXV_OWNER_PW_HASH_202610,
@@ -673,10 +673,10 @@ foreach ($db['users'] as &$u) {
 }
 unset($u);
 
-/* مدیرِ کل (مالکِ سایت): یک‌بار با شماره‌ی 09109973428 مشخص می‌شه و از اون به بعد با
+/* مدیرِ کل (مالکِ سایت): یک‌بار با شماره‌ی 09104750001 مشخص می‌شه و از اون به بعد با
    علامتِ is_owner شناخته می‌شه؛ پس اگه شماره یا رمزش رو از پنل عوض کنه، دیگه هیچ حسابِ
    پیش‌فرضی با شماره‌ی قبلی ساخته نمی‌شه. شماره‌ی مدیرِ قبلی هم دسترسیِ ادمین نداره. */
-$ADMIN_PHONE = '09109973428';
+$ADMIN_PHONE = '09104750001';
 $OLD_ADMIN_PHONE = '09999658195';
 if (!isset($db['migrations']) || !is_array($db['migrations'])) { $db['migrations'] = []; }
 $ownerIdx = null;

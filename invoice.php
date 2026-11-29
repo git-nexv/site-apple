@@ -11,7 +11,7 @@ if (!defined('ABSPATH') && !defined('nexv_INVOICE_STANDALONE')) { exit; }
 
 /* اطلاعاتِ فروشگاه (فرستنده) — صفحه‌ی «درباره ما» هم از همین استفاده می‌کنه */
 function nexv_sender_info() {
-    $phone = (string) get_theme_mod('nexv_contact_phone', '09109973428');
+    $phone = (string) get_theme_mod('nexv_contact_phone', '09104750001');
     $ig = (string) get_theme_mod('nexv_instagram_url', 'https://www.instagram.com/nexv.ir');
     $igUser = preg_match('#instagram\.com/([^/?\#]+)#i', $ig, $m) ? '@' . $m[1] : '';
     return [

@@ -172,7 +172,7 @@ if (function_exists('is_post_type_archive') && is_post_type_archive('nexv_articl
    می‌تونه سفارش رو لغو کنه. این صفحه مستقل رندر می‌شه (مثل «درباره ما») تا
    اپلیکیشنِ اصلیِ سایت لود نشه و سریع باز بشه. */
 if (function_exists('is_page') && is_page('terms')) {
-    $phone = get_theme_mod('nexv_contact_phone', '09109973428');
+    $phone = get_theme_mod('nexv_contact_phone', '09104750001');
     $tel_href = 'tel:' . preg_replace('/[^0-9+]/', '', (string) $phone);
     $rules = [
         [
@@ -285,8 +285,8 @@ if (function_exists('is_page') && is_page('terms')) {
 }
 
 if (function_exists('is_page') && is_page('about')) {
-    $phone = get_theme_mod('nexv_contact_phone', '09109973428');
-    $wa = get_theme_mod('nexv_contact_whatsapp', '09109973428');
+    $phone = get_theme_mod('nexv_contact_phone', '09104750001');
+    $wa = get_theme_mod('nexv_contact_whatsapp', '09104750001');
     $ig = get_theme_mod('nexv_instagram_url', 'https://www.instagram.com/nexv.ir');
     $tel_href = 'tel:' . preg_replace('/[^0-9+]/', '', (string) $phone);
     $wa_href = 'https://wa.me/98' . ltrim(preg_replace('/[^0-9]/', '', (string) $wa), '0');
@@ -389,8 +389,8 @@ $home_url = esc_url_raw(home_url('/'));
    بدون نیاز به هیچ اندازه‌گیری جاوااسکریپتی یا مقدار پیکسلِ حدسی. */
 $topbar_enabled = get_theme_mod('nexv_topbar_enabled', true);
 $topbar_bg      = get_theme_mod('nexv_topbar_bg', '#8b6bff');
-$contact_phone  = get_theme_mod('nexv_contact_phone', '09109973428');
-$contact_wa     = get_theme_mod('nexv_contact_whatsapp', '09109973428');
+$contact_phone  = get_theme_mod('nexv_contact_phone', '09104750001');
+$contact_wa     = get_theme_mod('nexv_contact_whatsapp', '09104750001');
 $instagram_url  = get_theme_mod('nexv_instagram_url', 'https://www.instagram.com/nexv.ir?igsh=bWRndTZ5aDQxMGFj&utm_source=qr');
 
 $topbar_html  = '';
@@ -573,11 +573,11 @@ $nexv_vapid_pub = function_exists('nexv_vapid') ? (nexv_vapid()['public'] ?? '')
 $inject .= "window.NEXV_PUSH_KEY = " . json_encode((string) $nexv_vapid_pub) . ";\n";
 /* شماره‌ی تماسِ همون نوارِ بالای سایت رو به جاوااسکریپت هم می‌فرستیم تا روی
    عبارت «برای دریافت قیمت تماس بگیرید» هم بشه با تپ مستقیم تماس گرفت. */
-$inject .= "window.NEXV_CONTACT_PHONE = " . json_encode(get_theme_mod('nexv_contact_phone', '09109973428')) . ";\n";
+$inject .= "window.NEXV_CONTACT_PHONE = " . json_encode(get_theme_mod('nexv_contact_phone', '09104750001')) . ";\n";
 $inject .= "window.NEXV_HERO_SLIDES = " . json_encode(function_exists('nexv_hero_slides') ? nexv_hero_slides() : [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n";
 
 /* بیلبوردها: متن‌ها از سفارشی‌سازی؛ لینکِ واتساپ از همون شماره‌ی نوارِ بالای سایت */
-$bb_wa_digits = preg_replace('/[^0-9]/', '', (string) get_theme_mod('nexv_contact_whatsapp', '09109973428'));
+$bb_wa_digits = preg_replace('/[^0-9]/', '', (string) get_theme_mod('nexv_contact_whatsapp', '09104750001'));
 if (substr($bb_wa_digits, 0, 1) === '0') { $bb_wa_digits = '98' . substr($bb_wa_digits, 1); }
 $bb_ticker = array_values(array_filter(array_map('trim', preg_split('/[,،]/u', (string) get_theme_mod('nexv_bb_ticker', 'باتری، ال‌سی‌دی، مادربرد، آیفون، آیپد، اپل واچ، قطعات اورجینال')))));
 $inject .= "window.NEXV_BILLBOARDS = " . json_encode([
@@ -702,7 +702,7 @@ if (function_exists('is_front_page') && is_front_page()) {
         ['@type' => 'WebSite', '@id' => home_url('/#website'), 'url' => home_url('/'), 'name' => 'NEXV', 'alternateName' => ['نکس وی', 'فروشگاه اینترنتی نکس وی'],
          'inLanguage' => 'fa-IR', 'potentialAction' => ['@type' => 'SearchAction', 'target' => home_url('/?nexv_search={search_term_string}'), 'query-input' => 'required name=search_term_string']],
         ['@type' => 'Organization', '@id' => home_url('/#organization'), 'name' => 'NEXV', 'url' => home_url('/'),
-         'logo' => function_exists('nexv_logo_url') ? nexv_logo_url() : '', 'telephone' => (string) get_theme_mod('nexv_contact_phone', '09109973428')],
+         'logo' => function_exists('nexv_logo_url') ? nexv_logo_url() : '', 'telephone' => (string) get_theme_mod('nexv_contact_phone', '09104750001')],
     ]];
     /* هرکدوم که Rank Math خودش چاپ نکرده باشه اضافه می‌شه (Organization با لوگو رو ابزارِ Rich Results گوگل تشخیص می‌ده) */
     if (function_exists('nexv_lp_org_schema')) $site_schema['@graph'] = nexv_lp_org_schema();

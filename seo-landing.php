@@ -106,8 +106,8 @@ function nexv_lp_all_urls() {
 
 function nexv_lp_render($o) {
     $site = get_bloginfo('name') ?: 'NEXV';
-    $phone = (string) get_theme_mod('nexv_contact_phone', '09109973428');
-    $wa = preg_replace('/[^0-9]/', '', (string) get_theme_mod('nexv_contact_whatsapp', '09109973428'));
+    $phone = (string) get_theme_mod('nexv_contact_phone', '09104750001');
+    $wa = preg_replace('/[^0-9]/', '', (string) get_theme_mod('nexv_contact_whatsapp', '09104750001'));
     if (substr($wa, 0, 1) === '0') $wa = '98' . substr($wa, 1);
     $graph = [];
     $crumbs = array_merge([[$site, home_url('/')]], $o['crumbs']);
@@ -215,7 +215,7 @@ function nexv_lp_org_schema() {
          'publisher' => ['@id' => home_url('/#organization')],
          'potentialAction' => ['@type' => 'SearchAction', 'target' => home_url('/?nexv_search={search_term_string}'), 'query-input' => 'required name=search_term_string']],
         ['@type' => ['Organization', 'Store'], '@id' => home_url('/#organization'), 'name' => 'NEXV', 'alternateName' => $alts, 'url' => home_url('/'),
-         'logo' => $logo, 'image' => $logo, 'telephone' => (string) get_theme_mod('nexv_contact_phone', '09109973428'),
+         'logo' => $logo, 'image' => $logo, 'telephone' => (string) get_theme_mod('nexv_contact_phone', '09104750001'),
          'description' => 'فروشگاه اینترنتی قطعات اورجینال اپل؛ قطعات آیفون، آیپد و اپل واچ.',
          'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'تهران', 'addressRegion' => 'تهران', 'addressCountry' => 'IR'],
          'areaServed' => ['@type' => 'Country', 'name' => 'Iran'], 'sameAs' => [$ig]],

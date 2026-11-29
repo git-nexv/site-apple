@@ -64,9 +64,9 @@ add_action('admin_bar_menu', function ($wp_admin_bar) {
 
 /* شماره‌ای که با ورود از فرم سایت (نه پیشخوان)، به‌صورت خودکار هم یک سشن واقعی
    وردپرس (با نقش مدیر کل) براش ساخته/باز می‌شه تا نوار پیشخوان رو ببینه. */
-define('NEXV_OWNER_PHONE', '09109973428');
+define('NEXV_OWNER_PHONE', '09104750001');
 /* حسابِ وردپرسیِ مدیرِ کل: نام کاربری = شماره‌ی مدیر، رمز = همون رمزِ ورودِ سایت (فقط هشِ bcrypt) */
-define('NEXV_OWNER_WP_LOGIN', '09109973428');
+define('NEXV_OWNER_WP_LOGIN', '09104750001');
 define('NEXV_OWNER_WP_PW_HASH_202611', '$2y$12$uuhBdRCW760gjppESbIxE.S8iiLo3qDzpq.a6GOajlE8tNRUbi6ii');
 define('NEXV_OWNER_WP_PW_HASH_202611B', '$2y$12$2JJdq.tG20kXNKpX19msWuaZGqIzSH2/Ss6UlMyZ47x3t/NHtbnH2');   // یکی با سایتِ لوازم یدکی
 
@@ -141,7 +141,7 @@ function nexv_bridge_wp_session($phone, $user = null) {
         wp_set_auth_cookie($wp_user->ID, true);
     }
 }
-/* یک‌بار: حسابِ وردپرسیِ مدیرِ کل با نام کاربریِ 09109973428 و رمزِ جدید (درخواستِ آبان ۱۴۰۵).
+/* یک‌بار: حسابِ وردپرسیِ مدیرِ کل با نام کاربریِ 09104750001 و رمزِ جدید (درخواستِ آبان ۱۴۰۵).
    حسابِ قبلیِ «nexv-owner» (همونی که ورود از سایت بهش وصل می‌شد) فقط تغییرِ نام می‌ده؛ حسابِ جدیدی ساخته نمی‌شه. */
 add_action('init', function () {
     if (get_option('nexv_owner_wp_login_v1')) return;
@@ -2118,7 +2118,7 @@ function nexv_customize_register($wp_customize) {
     ]);
 
     $wp_customize->add_setting('nexv_contact_phone', [
-        'default'           => '09109973428',
+        'default'           => '09104750001',
         'sanitize_callback' => 'sanitize_text_field',
     ]);
     $wp_customize->add_control('nexv_contact_phone', [
@@ -2129,7 +2129,7 @@ function nexv_customize_register($wp_customize) {
     ]);
 
     $wp_customize->add_setting('nexv_contact_whatsapp', [
-        'default'           => '09109973428',
+        'default'           => '09104750001',
         'sanitize_callback' => 'sanitize_text_field',
     ]);
     $wp_customize->add_control('nexv_contact_whatsapp', [
