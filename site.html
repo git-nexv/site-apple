@@ -3157,8 +3157,16 @@ document.getElementById('nexvRetryBtn')?.addEventListener('click', ()=> window.l
    مخفی می‌کنه تا محتوایی که احتمالاً از قبل رندر شده، پشتِ Overlay قایم نمونه. */
 setTimeout(hideLoadingOverlay, 8000);
 
+/* گرفتنِ JSON با تلاشِ دوباره: روی اینترنتِ ضعیف یا خطای لحظه‌ایِ سرور، به‌جای این‌که محصولات اصلاً
+   بالا نیان، تا ۳ بار دیگه (با فاصله‌ی ۱، ۲.۵ و ۵ ثانیه) امتحان می‌شه. */
+function fetchJsonRetry(url, tries){
+  const waits = [1000, 2500, 5000];
+  const attempt = (n) => fetch(url).then(r => { if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .catch(err => { if(n >= tries) throw err; return new Promise(res => setTimeout(res, waits[Math.min(n, waits.length - 1)])).then(() => attempt(n + 1)); });
+  return attempt(0);
+}
 function loadProducts(){
-  fetch(window.NEXV_API_URL + '?action=products').then(r => r.json()).then(data => {
+  fetchJsonRetry(window.NEXV_API_URL + '?action=products', 3).then(data => {
     if (data && data.success && Array.isArray(data.products)) {
       PRODUCTS.length = 0;
       data.products.forEach(p => PRODUCTS.push({
@@ -3211,7 +3219,7 @@ function loadProducts(){
 }
 loadProducts();
 
-fetch(window.NEXV_API_URL + '?action=categories').then(r => r.json()).then(data => {
+fetchJsonRetry(window.NEXV_API_URL + '?action=categories', 3).then(data => {
   if(data && data.success && Array.isArray(data.categories)){
     CATS = data.categories;
     renderChips();
@@ -3328,7 +3336,7 @@ function renderRelatedArticlesFor(productTitle){
   `;
 }
 
-fetch(window.NEXV_API_URL + '?action=articles').then(r => r.json()).then(data => {
+fetchJsonRetry(window.NEXV_API_URL + '?action=articles', 3).then(data => {
   if(data && data.success && Array.isArray(data.articles)){
     ARTICLES = data.articles;
     renderArticlesGrid();

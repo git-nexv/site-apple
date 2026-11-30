@@ -301,26 +301,28 @@ function nexv_home_card_kit() {
     set_transient($key, $kit, WEEK_IN_SECONDS);
     return $kit;
 }
-/* داده‌ی محصول‌ها با همون شکلِ API (از کشِ لیستِ محصولات)؛ اگه کش نبود، از متاها */
+/* داده‌ی چند محصول با همون شکلِ API، مستقیم از متاها (فقط همین چند تا؛ قبلاً کلِ لیستِ چند هزارتاییِ محصولات
+   برای هر مقاله خونده می‌شد) */
 function nexv_art_items($ids) {
     if (!$ids) return [];
-    $all = get_transient('nexv_products_cache_v2');
-    if (!is_array($all)) {
-        $f = dirname(get_template_directory(), 2) . '/uploads/nexv-data/cache/products.json';
-        $j = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
-        $all = is_array($j) ? (array) ($j['products'] ?? []) : [];
-    }
-    $by = [];
-    foreach ($all as $p) if (isset($p['id'])) $by[(string) $p['id']] = $p;
     $out = [];
     foreach ($ids as $id) {
-        if (isset($by[(string) $id])) { $out[] = $by[(string) $id]; continue; }
+        $id = (int) $id;
+        if (get_post_type($id) !== 'nexv_product' || get_post_status($id) !== 'publish') continue;
         $g = function_exists('nexv_gallery_urls') ? array_values(array_filter((array) nexv_gallery_urls($id))) : [];
         $img = $g ? $g[0] : get_the_post_thumbnail_url($id, 'medium');
+        $thumb = function_exists('nexv_card_thumb_url') ? nexv_card_thumb_url($id) : '';
+        $badge = (string) get_post_meta($id, '_nexv_badge', true);
+        $vp = function_exists('nexv_variant_prices') ? nexv_variant_prices($id) : [];
+        $vg = json_decode((string) get_post_meta($id, '_nexv_variant_groups', true), true);
+        $csv = function ($k) use ($id) { return array_values(array_filter(array_map('trim', explode(',', (string) get_post_meta($id, $k, true))))); };
         $out[] = ['id' => (string) $id, 'title' => get_the_title($id), 'spec' => (string) get_post_meta($id, '_nexv_spec', true),
             'price' => (int) get_post_meta($id, '_nexv_price', true), 'color' => (string) get_post_meta($id, '_nexv_color', true) ?: '#6a4dff',
-            'ic' => get_post_meta($id, '_nexv_icon', true) ?: 'disc', 'badges' => [], 'url' => get_permalink($id),
-            'image' => $img ?: null, 'thumb' => $img ?: null, 'variantPrices' => (object) [], 'variantGroups' => [], 'colors' => [], 'storages' => []];
+            'ic' => get_post_meta($id, '_nexv_icon', true) ?: 'disc',
+            'badges' => $badge !== '' ? array_values(array_filter(array_map('trim', explode('|', $badge)), 'strlen')) : [],
+            'url' => get_permalink($id), 'image' => $img ?: null, 'thumb' => ($thumb ?: $img) ?: null,
+            'variantPrices' => $vp ? $vp : (object) [], 'variantGroups' => is_array($vg) ? $vg : [],
+            'colors' => $csv('_nexv_colors'), 'storages' => $csv('_nexv_storages')];
     }
     return $out;
 }

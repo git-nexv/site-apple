@@ -27,34 +27,81 @@ function nexv_pub_cache_store($action, $json) {
     if (!is_dir($dir) && !@mkdir($dir, 0755, true)) return;
     $f = $dir . '/' . $action . '.json';
     $tmp = $f . '.' . getmypid() . '.tmp';
-    if (@file_put_contents($tmp, $json) !== false) @rename($tmp, $f);
+    /* اول نسخه‌ی فشرده، بعد خودِ فایل (ETag از خودِ فایل ساخته می‌شه) */
     if (function_exists('gzencode') && ($gz = gzencode($json, 6)) !== false && @file_put_contents($tmp, $gz) !== false) @rename($tmp, $f . '.gz');
+    if (@file_put_contents($tmp, $json) !== false) @rename($tmp, $f);
 }
-$nexv_pub_ttl = ['products' => 900, 'categories' => 1800, 'articles' => 1800];
+/* «کهنه رو بده، پشتِ صحنه تازه کن» (آذر ۱۴۰۵): قبلاً با هر تغییرِ محصول فایلِ کش پاک می‌شد و بازدیدکننده‌ی بعدی
+   (و همه‌ی کسانی که همزمان می‌اومدن) باید منتظرِ ساختِ دوباره‌ی کلِ چند هزار محصول می‌موندن؛ نتیجه: محصولات دیر
+   یا اصلاً بالا نمی‌اومدن. حالا فایل هیچ‌وقت پاک نمی‌شه: تغییر فقط یک نشانه‌ی «.dirty» می‌ذاره، بازدیدکننده
+   همون لحظه نسخه‌ی موجود رو می‌گیره و «بعد از» تموم شدنِ جواب، همین درخواست (فقط یکی، با قفل) فایل رو تازه می‌کنه. */
+$nexv_pub_ttl = ['products' => 3600, 'categories' => 3600, 'articles' => 1800];
+$NEXV_PUB_BG = false;   /* true = جواب داده شده و این اجرا فقط داره کش رو تازه می‌کنه */
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && count($_GET) === 1 && isset($nexv_pub_ttl[$_GET['action'] ?? ''])) {
     $f = NEXV_PUB_CACHE_DIR . '/' . $_GET['action'] . '.json';
+    $lock = $f . '.lock';
+    $nexv_take_lock = function () use ($lock) {
+        $lm = @filemtime($lock);
+        if ($lm && time() - $lm > 600) { @unlink($lock); }   /* قفلِ جامونده از اجرای نیمه‌کاره */
+        $h = @fopen($lock, 'x');
+        if (!$h) return false;
+        fclose($h);
+        register_shutdown_function(function () use ($lock) { @unlink($lock); });
+        return true;
+    };
+    clearstatcache();
     $mt = @filemtime($f);
-    if ($mt && time() - $mt < $nexv_pub_ttl[$_GET['action']] && $mt > (int) @filemtime(__FILE__)) {
+    if ($mt) {
+        $age = time() - $mt;
+        $stale = $age >= 45 && ($age >= $nexv_pub_ttl[$_GET['action']] || is_file($f . '.dirty') || $mt <= (int) @filemtime(__FILE__));
+        $rebuild = $stale && $nexv_take_lock();
         $etag = '"' . $mt . '-' . (int) @filesize($f) . '"';
+        @ignore_user_abort(true);
+        while (ob_get_level() > 0) @ob_end_clean();
         header('ETag: ' . $etag);
         header('Cache-Control: no-cache');
         header('Vary: Accept-Encoding');
-        if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) { http_response_code(304); exit; }
-        while (ob_get_level() > 0) @ob_end_clean();
-        if (stripos((string) ($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''), 'gzip') !== false && is_file($f . '.gz') && !ini_get('zlib.output_compression')) {
-            header('Content-Encoding: gzip'); header('Content-Length: ' . filesize($f . '.gz')); readfile($f . '.gz'); exit;
+        if ($rebuild) header('Connection: close');
+        if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {
+            http_response_code(304);
+            if ($rebuild) header('Content-Length: 0');
+        } elseif (stripos((string) ($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''), 'gzip') !== false && is_file($f . '.gz') && !ini_get('zlib.output_compression')) {
+            header('Content-Encoding: gzip'); header('Content-Length: ' . filesize($f . '.gz')); readfile($f . '.gz');
+        } else {
+            header('Content-Length: ' . filesize($f)); readfile($f);
         }
-        header('Content-Length: ' . filesize($f)); readfile($f); exit;
+        if (!$rebuild) exit;
+        /* جواب کامل رفت؛ اتصالِ بازدیدکننده بسته می‌شه و ساختِ دوباره ادامه پیدا می‌کنه */
+        if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+        elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
+        else @flush();
+        $NEXV_PUB_BG = true;
+        @unlink($f . '.dirty');   /* تغییری که وسطِ ساخت بیاد دوباره نشانه می‌ذاره و دورِ بعد اعمال می‌شه */
+        @set_time_limit(600);
+        ob_start(function () { return ''; });   /* خروجیِ ادامه‌ی اسکریپت دور ریخته می‌شه */
+    } else {
+        /* هنوز هیچ فایلی نیست (اولین بار): فقط یک درخواست می‌سازه؛ بقیه تا ۲۵ ثانیه منتظرِ همون می‌مونن */
+        if ($nexv_take_lock()) {
+            @unlink($f . '.dirty');
+            @set_time_limit(600);
+        } else {
+            for ($i = 0; $i < 25; $i++) {
+                sleep(1); clearstatcache();
+                if (is_file($f)) { header('Cache-Control: no-cache'); header('Content-Length: ' . filesize($f)); readfile($f); exit; }
+            }
+        }
     }
 }
 /* فشرده‌سازیِ پاسخ‌ها (لیست محصولات چند صد کیلوبایته؛ با gzip چند برابر کوچیک‌تر و سریع‌تر روی موبایل) */
 if (!ini_get('zlib.output_compression') && extension_loaded('zlib') && stripos((string) ($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''), 'gzip') !== false
     && in_array($_GET['action'] ?? '', ['products', 'categories', 'articles', 'list_orders', 'list_customers', 'list_my_orders'], true)) {
-    ob_start('ob_gzhandler');
+    if (!$NEXV_PUB_BG) ob_start('ob_gzhandler');
 }
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Headers: Content-Type');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+if (!headers_sent()) {
+    header('Access-Control-Allow-Origin: *');
+    header('Access-Control-Allow-Headers: Content-Type');
+    header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+}
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit; }
 
 /* =========================================================================
@@ -113,86 +160,90 @@ function nexv_term_ancestors_slugs($term_id, $taxonomy) {
     return $slugs;
 }
 
-function nexv_wp_products() {
+/* خروجی: رشته‌ی JSON کاملِ جوابِ products (یا null اگه محصولی نیست).
+   آذر ۱۴۰۵ — برای چند هزار محصول بازنویسی شد:
+   - دیگه توی ترنزینت (دیتابیس) ذخیره نمی‌شه؛ کشِ واقعی همون فایلِ uploads/nexv-data/cache/products.json هست.
+   - محصولات دسته‌دسته (۳۰۰ تایی) خونده و همون موقع به JSON تبدیل می‌شن تا حافظه پر نشه.
+   - درختِ دسته‌ها با یک Query خونده می‌شه (قبلاً برای هر محصول چند Query می‌رفت). */
+function nexv_wp_products_json() {
     if (!function_exists('get_posts')) { return null; }
+    global $wpdb;
+    @set_time_limit(600);
 
-    /* کش: ساختن این لیست برای صدها محصول (چون هر کدوم چندین متا و ترم و
-       گالری داره) سنگین‌ترین Query سایته. نتیجه‌ی نهایی رو ۱۰ دقیقه کش
-       می‌کنیم و با هر ذخیره/ویرایش محصول (نگاه کن به save_post_nexv_product
-       و پاک‌شدن این ترنزینت) بلافاصله باطل می‌شه، پس دیتای بات نمی‌مونه. */
-    $cacheKey = 'nexv_products_cache_v2';
-    $cached = get_transient($cacheKey);
-    if (is_array($cached)) return $cached;
-
-    $posts = get_posts([
-        'post_type'              => 'nexv_product',
-        'posts_per_page'         => -1,
-        'post_status'            => 'publish',
-        'orderby'                => 'menu_order date',
-        'order'                  => 'ASC',
-        'update_post_term_cache' => true,
-        'update_post_meta_cache' => true,
-    ]);
-
-    /* پیش‌بارگذاریِ دسته‌بندیِ همه‌ی محصولات با یک Query (به‌جای یک Query
-       جدا برای هر محصول) تا مشکل N+1 Query رفع بشه. */
-    $postIds = wp_list_pluck($posts, 'ID');
-    if ($postIds) { update_object_term_cache($postIds, 'nexv_product'); }
-
-    $out = [];
-    foreach ($posts as $p) {
-        $slugs   = [];
-        $primary = '';
-        $terms   = function_exists('wp_get_post_terms') ? wp_get_post_terms($p->ID, 'nexv_cat') : [];
-        if (!is_wp_error($terms)) {
-            foreach ($terms as $t) {
-                if ($primary === '') { $primary = $t->slug; }
-                $slugs[] = $t->slug;
-                foreach (nexv_term_ancestors_slugs($t->term_id, 'nexv_cat') as $s) { $slugs[] = $s; }
-            }
-        }
-        $slugs = array_values(array_unique($slugs));
-        $badge = get_post_meta($p->ID, '_nexv_badge', true);
-        $img = get_the_post_thumbnail_url($p->ID, 'large');
-        $gallery = nexv_gallery_urls($p->ID, $img);
-        $out[] = [
-            'id'    => (string) $p->ID,
-            'title' => get_the_title($p),
-            'spec'  => (string) get_post_meta($p->ID, '_nexv_spec', true),
-            'price' => (int) get_post_meta($p->ID, '_nexv_price', true),
-            /* تاریخِ شمسیِ آخرین ویرایشِ قیمت؛ فقط توی صفحه‌ی خودِ محصول نشون داده می‌شه */
-            'priceUpdated' => function_exists('nexv_price_updated_label') ? nexv_price_updated_label($p->ID) : '',
-            'color' => get_post_meta($p->ID, '_nexv_color', true) ?: '#6a4dff',
-            'ic'    => get_post_meta($p->ID, '_nexv_icon', true) ?: 'disc',
-            'badge' => $badge !== '' ? explode('|', $badge)[0] : null,   // سازگاری با نسخه‌های قبلی
-            'badges' => $badge !== '' ? array_values(array_filter(array_map('trim', explode('|', $badge)), 'strlen')) : [],
-            'cat'   => $primary,
-            'cats'  => $slugs,
-            'url'   => get_permalink($p->ID),
-            'image' => $gallery[0] ?? ($img ?: null),
-            'images' => $gallery,
-            /* نسخه‌ی کوچیک‌ترِ همون عکس برای کارت‌ها (۷۶۸px به‌جای ۱۰۲۴px)؛ روی گوشی سریع‌تر لود می‌شه */
-            'thumb' => function_exists('nexv_card_thumb_url') ? (nexv_card_thumb_url($p->ID) ?: ($gallery[0] ?? ($img ?: null))) : null,
-            'shortDesc' => (string) get_post_meta($p->ID, '_nexv_short_desc', true),
-            'colors' => array_values(array_filter(array_map('trim', explode(',', (string) get_post_meta($p->ID, '_nexv_colors', true))))),
-            'storages' => array_values(array_filter(array_map('trim', explode(',', (string) get_post_meta($p->ID, '_nexv_storages', true))))),
-            /* قیمتِ اختصاصیِ هر ترکیبِ متغیر (اگه تعریف شده باشه) */
-            'variantPrices' => function_exists('nexv_variant_prices') ? nexv_variant_prices($p->ID) : [],
-            'variantGroups' => (function () use ($p) {
-                $raw = get_post_meta($p->ID, '_nexv_variant_groups', true);
-                if (!$raw) return [];
-                $decoded = json_decode($raw, true);
-                return is_array($decoded) ? $decoded : [];
-            })(),
-            /* توضیحاتِ کامل (با اجرای فیلترهای سنگینِ the_content) فقط توی
-               صفحه‌ی خودِ محصول لازمه؛ توی لیست فقط یه خلاصه‌ی ساده کافیه،
-               همین یک مورد صدها بار اجرای the_content رو حذف کرد. */
-            'description' => wp_trim_words(wp_strip_all_tags($p->post_content), 40),
-        ];
+    $tree = [];   /* term_id => [slug, parent] */
+    foreach ((array) $wpdb->get_results("SELECT t.term_id, t.slug, tt.parent FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id WHERE tt.taxonomy = 'nexv_cat'") as $r) {
+        $tree[(int) $r->term_id] = [(string) $r->slug, (int) $r->parent];
     }
+    /* اسلاگِ خودِ ترم و بعد والدهاش (از نزدیک به دور) */
+    $chain = function ($id) use (&$tree) {
+        $out = []; $n = 0;
+        while ($id && isset($tree[$id]) && $n++ < 12) { $out[] = $tree[$id][0]; $id = $tree[$id][1]; }
+        return $out;
+    };
 
-    set_transient($cacheKey, $out, 10 * MINUTE_IN_SECONDS);
-    return $out;
+    $ids = get_posts([
+        'post_type' => 'nexv_product', 'posts_per_page' => -1, 'post_status' => 'publish',
+        'orderby' => 'menu_order date', 'order' => 'ASC', 'fields' => 'ids',
+        'update_post_term_cache' => false, 'update_post_meta_cache' => false,
+    ]);
+    if (!$ids) return null;
+
+    $rows = [];
+    foreach (array_chunk($ids, 300) as $chunk) {
+        $posts = get_posts([
+            'post_type' => 'nexv_product', 'post_status' => 'publish', 'post__in' => $chunk, 'orderby' => 'post__in',
+            'posts_per_page' => count($chunk), 'update_post_term_cache' => true, 'update_post_meta_cache' => true,
+        ]);
+        foreach ($posts as $p) {
+            $slugs = []; $primary = '';
+            $terms = get_the_terms($p->ID, 'nexv_cat');
+            if (is_array($terms)) {
+                foreach ($terms as $t) {
+                    if ($primary === '') { $primary = $t->slug; }
+                    foreach ($chain((int) $t->term_id) as $sl) { $slugs[] = $sl; }
+                }
+            }
+            $slugs = array_values(array_unique($slugs));
+            $badge = (string) get_post_meta($p->ID, '_nexv_badge', true);
+            $img = get_the_post_thumbnail_url($p->ID, 'large');
+            $gallery = nexv_gallery_urls($p->ID, $img);
+            $vg = json_decode((string) get_post_meta($p->ID, '_nexv_variant_groups', true), true);
+            $row = [
+                'id'    => (string) $p->ID,
+                'title' => get_the_title($p),
+                'spec'  => (string) get_post_meta($p->ID, '_nexv_spec', true),
+                'price' => (int) get_post_meta($p->ID, '_nexv_price', true),
+                /* تاریخِ شمسیِ آخرین ویرایشِ قیمت؛ فقط توی صفحه‌ی خودِ محصول نشون داده می‌شه */
+                'priceUpdated' => function_exists('nexv_price_updated_label') ? nexv_price_updated_label($p->ID) : '',
+                'color' => get_post_meta($p->ID, '_nexv_color', true) ?: '#6a4dff',
+                'ic'    => get_post_meta($p->ID, '_nexv_icon', true) ?: 'disc',
+                'badge' => $badge !== '' ? explode('|', $badge)[0] : null,   // سازگاری با نسخه‌های قبلی
+                'badges' => $badge !== '' ? array_values(array_filter(array_map('trim', explode('|', $badge)), 'strlen')) : [],
+                'cat'   => $primary,
+                'cats'  => $slugs,
+                'url'   => get_permalink($p),
+                'image' => $gallery[0] ?? ($img ?: null),
+                'images' => $gallery,
+                /* نسخه‌ی کوچیک‌ترِ همون عکس برای کارت‌ها (۷۶۸px به‌جای ۱۰۲۴px)؛ روی گوشی سریع‌تر لود می‌شه */
+                'thumb' => function_exists('nexv_card_thumb_url') ? (nexv_card_thumb_url($p->ID) ?: ($gallery[0] ?? ($img ?: null))) : null,
+                'shortDesc' => (string) get_post_meta($p->ID, '_nexv_short_desc', true),
+                'colors' => array_values(array_filter(array_map('trim', explode(',', (string) get_post_meta($p->ID, '_nexv_colors', true))))),
+                'storages' => array_values(array_filter(array_map('trim', explode(',', (string) get_post_meta($p->ID, '_nexv_storages', true))))),
+                /* قیمتِ اختصاصیِ هر ترکیبِ متغیر (اگه تعریف شده باشه) */
+                'variantPrices' => function_exists('nexv_variant_prices') ? nexv_variant_prices($p->ID) : [],
+                'variantGroups' => is_array($vg) ? $vg : [],
+                /* توضیحاتِ کامل فقط توی صفحه‌ی خودِ محصول لازمه؛ توی لیست یه خلاصه‌ی کوتاه کافیه */
+                'description' => wp_trim_words(wp_strip_all_tags($p->post_content), 40),
+            ];
+            $enc = json_encode($row, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+            if ($enc !== false) $rows[] = $enc;
+        }
+        unset($posts);
+        /* کشِ داخلیِ وردپرس (پست/متا/ترمِ همین دسته) خالی می‌شه تا حافظه با تعدادِ محصولات بالا نره */
+        if (function_exists('wp_cache_flush_runtime')) wp_cache_flush_runtime();
+    }
+    if (!$rows) return null;
+    return '{"success":true,"products":[' . implode(',', $rows) . '],"source":"wp"}';
 }
 
 /* با هر تغییر در یه محصول، کشِ لیست محصولات فوراً باطل می‌شه تا کاربر
@@ -734,9 +785,8 @@ $input  = json_decode(file_get_contents('php://input'), true) ?: [];
 switch ($action) {
 
     case 'products': {
-        $wpProducts = nexv_wp_products();
-        if (is_array($wpProducts) && count($wpProducts) > 0) {
-            $json = json_encode(['success' => true, 'products' => $wpProducts, 'source' => 'wp'], JSON_UNESCAPED_UNICODE);
+        $json = nexv_wp_products_json();
+        if ($json) {
             nexv_pub_cache_store('products', $json);
             echo $json;
         } else {
