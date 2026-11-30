@@ -35,6 +35,24 @@ function nexv_pub_cache_store($action, $json) {
    (و همه‌ی کسانی که همزمان می‌اومدن) باید منتظرِ ساختِ دوباره‌ی کلِ چند هزار محصول می‌موندن؛ نتیجه: محصولات دیر
    یا اصلاً بالا نمی‌اومدن. حالا فایل هیچ‌وقت پاک نمی‌شه: تغییر فقط یک نشانه‌ی «.dirty» می‌ذاره، بازدیدکننده
    همون لحظه نسخه‌ی موجود رو می‌گیره و «بعد از» تموم شدنِ جواب، همین درخواست (فقط یکی، با قفل) فایل رو تازه می‌کنه. */
+/* نمونه‌ی کوچیکِ صفحه‌ی اصلی (حدود ۱۲۰ محصول): همراهِ هر ساختِ لیستِ کامل نوشته می‌شه و سایت اول همین رو می‌گیره تا
+   صفحه‌ی اصلی بدونِ انتظار برای کلِ چند هزار محصول بالا بیاد. این مسیر هیچ‌وقت وردپرس رو بار نمی‌کنه و خودش چیزی
+   نمی‌سازه؛ اگه فایل هنوز نباشه جوابِ خالی می‌ده و سایت مثلِ قبل منتظرِ لیستِ کامل می‌مونه. */
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && count($_GET) === 1 && ($_GET['action'] ?? '') === 'products_home') {
+    $f = NEXV_PUB_CACHE_DIR . '/products_home.json';
+    $mt = @filemtime($f);
+    header('Cache-Control: no-cache');
+    if (!$mt) { echo '{"success":true,"products":[],"missing":true}'; exit; }
+    $etag = '"' . $mt . '-' . (int) @filesize($f) . '"';
+    header('ETag: ' . $etag);
+    header('Vary: Accept-Encoding');
+    if (trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) { http_response_code(304); exit; }
+    while (ob_get_level() > 0) @ob_end_clean();
+    if (stripos((string) ($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''), 'gzip') !== false && is_file($f . '.gz') && !ini_get('zlib.output_compression')) {
+        header('Content-Encoding: gzip'); header('Content-Length: ' . filesize($f . '.gz')); readfile($f . '.gz'); exit;
+    }
+    header('Content-Length: ' . filesize($f)); readfile($f); exit;
+}
 $nexv_pub_ttl = ['products' => 3600, 'categories' => 3600, 'articles' => 1800];
 $NEXV_PUB_BG = false;   /* true = جواب داده شده و این اجرا فقط داره کش رو تازه می‌کنه */
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && count($_GET) === 1 && isset($nexv_pub_ttl[$_GET['action'] ?? ''])) {
@@ -190,11 +208,15 @@ function nexv_wp_products_json() {
 
     $rows = [];
     foreach (array_chunk($ids, 300) as $chunk) {
-        $posts = get_posts([
-            'post_type' => 'nexv_product', 'post_status' => 'publish', 'post__in' => $chunk, 'orderby' => 'post__in',
+        /* ترتیب رو خودمون از روی $chunk نگه می‌داریم (نه با ORDER BY FIELD با صدها شناسه) */
+        $byId = [];
+        foreach (get_posts([
+            'post_type' => 'nexv_product', 'post_status' => 'publish', 'post__in' => $chunk, 'orderby' => 'ID', 'order' => 'ASC',
             'posts_per_page' => count($chunk), 'update_post_term_cache' => true, 'update_post_meta_cache' => true,
-        ]);
-        foreach ($posts as $p) {
+        ]) as $bp) { $byId[(int) $bp->ID] = $bp; }
+        foreach ($chunk as $cid) {
+            if (!isset($byId[(int) $cid])) continue;
+            $p = $byId[(int) $cid];
             $slugs = []; $primary = '';
             $terms = get_the_terms($p->ID, 'nexv_cat');
             if (is_array($terms)) {
@@ -238,11 +260,16 @@ function nexv_wp_products_json() {
             $enc = json_encode($row, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             if ($enc !== false) $rows[] = $enc;
         }
-        unset($posts);
+        unset($byId);
         /* کشِ داخلیِ وردپرس (پست/متا/ترمِ همین دسته) خالی می‌شه تا حافظه با تعدادِ محصولات بالا نره */
         if (function_exists('wp_cache_flush_runtime')) wp_cache_flush_runtime();
     }
     if (!$rows) return null;
+    /* نمونه‌ی صفحه‌ی اصلی: مثلِ قبل تصادفی از کلِ محصولات (سایت از بینِ همین‌ها ۲۴ تا رو نشون می‌ده) */
+    $pick = (array) array_rand($rows, min(120, count($rows)));
+    $home = [];
+    foreach ($pick as $k) $home[] = $rows[$k];
+    $GLOBALS['nexv_products_home_json'] = '{"success":true,"products":[' . implode(',', $home) . '],"source":"wp","partial":true}';
     return '{"success":true,"products":[' . implode(',', $rows) . '],"source":"wp"}';
 }
 
@@ -788,6 +815,7 @@ switch ($action) {
         $json = nexv_wp_products_json();
         if ($json) {
             nexv_pub_cache_store('products', $json);
+            if (!empty($GLOBALS['nexv_products_home_json'])) nexv_pub_cache_store('products_home', $GLOBALS['nexv_products_home_json']);
             echo $json;
         } else {
             // دیگه هیچ‌وقت محصولات Demo/پیش‌فرض جایگزین نمی‌شن؛ اگه محصولی از پیشخوان
