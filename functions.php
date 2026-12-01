@@ -2779,6 +2779,42 @@ add_filter('rank_math/sitemap/exclude_taxonomy', function ($exclude, $type) {
     return $type === 'nexv_cat' ? false : $exclude;
 }, 20, 2);
 add_filter('rank_math/sitemap/entries_per_page', function () { return 1000; });
+
+/* =========================================================================
+ * سایت‌مپِ دسته/خودرو (آذر ۱۴۰۵): Rank Math ترمی رو که محصول «مستقیم» بهش وصل نیست خالی حساب می‌کرد و از سایت‌مپ
+ * برمی‌داشت (مثلاً برندها یا دسته‌های اصلی که محصولاتشون زیرِ مدل/زیردسته‌ان). حالا فقط در درخواستِ سایت‌مپ،
+ * لیستِ ترم‌ها دقیقاً می‌شه «هر ترمی که خودش یا یکی از زیرمجموعه‌هاش محصولِ منتشرشده داره» (شمارش و صفحه‌بندیِ
+ * سایت‌مپ هم با همین درسته).
+ * ========================================================================= */
+function nexv_sm_terms_with_products($tax) {
+    static $cache = [];
+    if (isset($cache[$tax])) return $cache[$tax];
+    global $wpdb;
+    $par = []; $has = [];
+    foreach ((array) $wpdb->get_results($wpdb->prepare("SELECT term_id, parent, count FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s", $tax)) as $r) {
+        $par[(int) $r->term_id] = (int) $r->parent;
+        if ((int) $r->count > 0) $has[] = (int) $r->term_id;
+    }
+    $out = [];
+    foreach ($has as $id) { $n = 0; while ($id && !isset($out[$id]) && $n++ < 15) { $out[$id] = true; $id = $par[$id] ?? 0; } }
+    return $cache[$tax] = array_keys($out);
+}
+add_filter('get_terms_args', function ($args, $taxonomies) {
+    if (!function_exists('get_query_var') || (string) get_query_var('sitemap') === '') return $args;
+    $taxonomies = array_values((array) $taxonomies);
+    if (count($taxonomies) !== 1 || !in_array($taxonomies[0], ['nexv_cat'], true) || !empty($args['include'])) return $args;
+    $ids = nexv_sm_terms_with_products($taxonomies[0]);
+    if (!empty($args['exclude'])) $ids = array_values(array_diff($ids, wp_parse_id_list($args['exclude'])));
+    $args['hide_empty'] = false;
+    $args['include'] = $ids ?: [0];
+    return $args;
+}, 20, 2);
+/* یک‌بار: کشِ سایت‌مپِ Rank Math پاک بشه تا تغییر همون لحظه دیده بشه */
+add_action('init', function () {
+    if (get_option('nexv_sitemap_terms_v1')) return;
+    update_option('nexv_sitemap_terms_v1', time(), false);
+    if (function_exists('nexv_flush_rank_math_sitemap')) nexv_flush_rank_math_sitemap();
+}, 99);
 add_filter('rank_math/sitemap/urlimages', function ($images, $post_id) {
     if (get_post_type($post_id) !== 'nexv_product' || !function_exists('nexv_gallery_urls')) return $images;
     $have = wp_list_pluck((array) $images, 'src');
