@@ -3669,6 +3669,81 @@ add_action('admin_notices', function () {
 });
 
 /* =========================================================================
+ * آدرس‌های قدیمیِ محصول (آذر ۱۴۰۵، از روی گزارشِ Search Console): حدودِ ۴۳۰ آدرسِ قدیمی که گوگل هنوز
+ * می‌خزید 404/410 می‌گرفتن، چون فقط آخرین تغییرِ اسلاگ در _wp_old_slug ثبت شده بود. شکل‌های قدیمی:
+ *   motherboard-iphone-12 / lcd-ipad-mini-gen-3-2 / lcd-iphone-16-iphone-16-lcd-2 / battery-apple-watch-series-5-44-mm-2
+ *   باتری-آیپد-ایر-نسل-۵ / باتری-آیفون-۱۵-پلاس-iphone-15-plus-battery
+ * این‌جا با «مجموعه‌ی کلمه‌ها»ی اسلاگ (بی‌توجه به ترتیب و تکرار؛ gen-3 = 3rd-gen) یا با نیمه‌ی فارسیِ عنوان،
+ * محصولِ فعلی پیدا و ۳۰۱ می‌شه. فقط وقتی دقیقاً «یک» محصول بخوره؛ وگرنه همون 404/410ِ قبلی.
+ * ========================================================================= */
+function nexv_old_url_ord($n) {
+    $n = (int) $n; $suf = 'th';
+    if ($n % 100 < 11 || $n % 100 > 13) { $suf = [1 => 'st', 2 => 'nd', 3 => 'rd'][$n % 10] ?? 'th'; }
+    return $n . $suf;
+}
+function nexv_old_url_tok_key($slug) {
+    $slug = preg_replace_callback('/gen-(\d+)/', function ($m) { return nexv_old_url_ord($m[1]) . '-gen'; }, strtolower($slug));
+    $t = array_values(array_unique(array_filter(explode('-', $slug), 'strlen')));
+    sort($t);
+    return implode(' ', $t);
+}
+function nexv_old_url_fa_key($s) {
+    $s = strtr(mb_strtolower((string) $s), ['ي' => 'ی', 'ك' => 'ک', '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']);
+    return preg_replace('/[\s\-\x{200c}\.\/\(\)،,|]+/u', '', $s);
+}
+/* شکل‌های ممکنِ یک اسلاگِ انگلیسیِ قدیمی: 38-mm → 38mm، بدونِ -2ِ آخر، ipad-standard → ipad، series-se → se */
+function nexv_old_url_variants($slug) {
+    $slug = preg_replace('/(\d+)-mm/', '$1mm', $slug);
+    $base = [$slug];
+    if (preg_match('/-2$/', $slug)) $base[] = substr($slug, 0, -2);
+    $out = [];
+    foreach ($base as $v) { $out[] = $v; $out[] = str_replace('ipad-standard', 'ipad', $v); $out[] = str_replace('series-se', 'se', $v); }
+    return array_values(array_unique($out));
+}
+function nexv_old_url_index() {
+    $idx = get_transient('nexv_old_url_index_v1');
+    if (is_array($idx)) return $idx;
+    global $wpdb;
+    $tok = []; $fa = [];
+    foreach ((array) $wpdb->get_results("SELECT ID, post_name, post_title FROM {$wpdb->posts} WHERE post_type = 'nexv_product' AND post_status = 'publish'") as $r) {
+        $k = nexv_old_url_tok_key(urldecode($r->post_name));
+        $tok[$k] = isset($tok[$k]) ? 0 : (int) $r->ID;                 /* ۰ = چند محصول، مبهم */
+        $f = nexv_old_url_fa_key(explode('|', $r->post_title)[0]);
+        if ($f !== '') $fa[$f] = isset($fa[$f]) ? 0 : (int) $r->ID;
+    }
+    $idx = ['tok' => $tok, 'fa' => $fa];
+    set_transient('nexv_old_url_index_v1', $idx, DAY_IN_SECONDS);
+    return $idx;
+}
+add_action('save_post_nexv_product', function () { delete_transient('nexv_old_url_index_v1'); });
+add_action('deleted_post', function () { delete_transient('nexv_old_url_index_v1'); });
+function nexv_old_product_url_target($slug) {
+    $slug = trim(urldecode((string) $slug), '/');
+    if ($slug === '') return 0;
+    $idx = nexv_old_url_index();
+    $byTok = function ($s) use ($idx) {
+        foreach (nexv_old_url_variants($s) as $v) { $id = $idx['tok'][nexv_old_url_tok_key($v)] ?? null; if ($id !== null) return (int) $id; }
+        return 0;
+    };
+    if (!preg_match('/[^\x00-\x7f]/', $slug)) return $byTok($slug);
+    /* فارسی (+ گاهی نیمه‌ی انگلیسی در آخر): اول از روی کلمه‌های انگلیسی، بعد از روی عنوانِ فارسی */
+    $asc = implode('-', array_filter(explode('-', $slug), function ($t) { return $t !== '' && !preg_match('/[^\x00-\x7f]/', $t); }));
+    if (preg_match('/[a-z]{3}/', $asc) && ($id = $byTok($asc))) return $id;
+    foreach ([$slug, str_replace(['سری-se', 'سری-اس-ای'], 'se', $slug)] as $v) {
+        $id = $idx['fa'][nexv_old_url_fa_key($v)] ?? null;
+        if ($id) return (int) $id;
+    }
+    return 0;
+}
+add_action('template_redirect', function () {
+    if (!is_404()) return;
+    $path = urldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
+    if (!preg_match('#/product/([^/]+)/?$#u', $path, $m)) return;
+    $id = nexv_old_product_url_target($m[1]);
+    if ($id && get_post_status($id) === 'publish') { wp_redirect(get_permalink($id), 301); exit; }
+}, 4);
+
+/* =========================================================================
  * آدرس‌های فارسیِ قدیمیِ سایتِ قبلی: اگه بعد از همه‌ی ریدایرکت‌ها (دسته، مقاله، محصول)
  * هنوز صفحه‌ای پیدا نشد، به‌جای 404 کدِ 410 (Gone) برمی‌گرده تا گوگل سریع‌تر از ایندکس
  * حذفشون کنه. آدرس‌های انگلیسی همون 404ِ عادی رو می‌گیرن.
