@@ -5632,7 +5632,8 @@ function renderSingleProduct(sp){
   document.getElementById('pdReviewToggle')?.addEventListener('click', ()=>{
     document.getElementById('pdReviewFormWrap')?.classList.toggle('open');
   });
-  document.title = sp.title + ' | NEXV';
+  /* در بازشدنِ مستقیمِ پیوندِ محصول، عنوانِ سئوی سرور می‌مونه (گوگل بعد از اجرای جاوااسکریپت همین رو می‌بینه) */
+  if(!window.NEXV_SINGLE_PRODUCT || !document.title) document.title = sp.title + ' | NEXV';
 }
 
 function renderRelatedProducts(){

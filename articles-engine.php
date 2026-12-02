@@ -5,27 +5,12 @@ if (!defined('ABSPATH')) { exit; }
  * مقاله‌ها (آذر ۱۴۰۵) — مکملِ seo-hubs.php:
  * ۱) «محصولاتِ مرتبط» زیرِ هر مقاله: از متای _nexv_rel ({"models":["iphone-13"],"parts":["battery"]})،
  *    وگرنه از روی عنوان (مدلِ آیفون + نوعِ قطعه) حدس زده می‌شه.
- * ۲) تولیدِ خودکارِ روزانه (ساعتِ ۱۶ به وقتِ تهران): برای هر «مدل + قطعه» که محصول داره سه مقاله‌ی کوتاه
- *    («راهنمای خرید و قیمت»، «علائم خرابی و زمان تعویض»، «اورجینال یا کپی؟») با داده‌ی واقعی؛ هر روز
- *    NEXV_ART_DAILY تا؛ تکراری ساخته نمی‌شه (_nexv_gen_key).
+ * ۲) تولیدِ خودکار: برای هر محصول («دستگاه + قطعه») تا چهار مقاله («راهنمای خرید و قیمت»، «علائم خرابی»،
+ *    «اورجینال یا کپی؟»، «آموزش تعویض») با داده‌ی واقعی؛ اول تا NEXV_ART_TARGET مقاله پشتِ سرِ هم، بعد روزی
+ *    NEXV_ART_DAILY تا (ساعتِ ۱۶ تهران)؛ تکراری ساخته نمی‌شه (_nexv_gen_key). جزئیات: بخشِ «تولیدِ خودکار» همین فایل.
  */
 
 define('NEXV_ART_DAILY', 30);
-
-/* [علائمِ خرابی، زمانِ تعویض، اورجینال یا کپی] برای هر نوعِ قطعه */
-function nexv_art_part_knowledge() {
-    return [
-        'battery'       => [['خاموش شدن با شارژِ ۲۰ تا ۳۰ درصد', 'سلامتِ باتری زیرِ ۸۰٪ و پیامِ «Service»', 'داغ شدنِ گوشی هنگامِ شارژ', 'باد کردنِ باتری و فاصله افتادنِ صفحه'], 'وقتی سلامتِ باتری زیرِ ۸۰٪ رسید یا گوشی ناگهان خاموش می‌شه؛ معمولاً بعد از ۵۰۰ تا ۸۰۰ چرخه‌ی شارژ', 'باتریِ اورجینال ظرفیتِ کارخانه رو داره؛ نوعِ تقویتی ظرفیتِ بیشتری داره و باتری‌های بی‌کیفیت معمولاً ظرفیتِ واقعیِ کمتری از برچسب دارن. پیامِ «Unknown Part» روی عملکرد اثری نداره.'],
-        'display'       => [['ترک یا شکستگیِ شیشه', 'خط یا لکه‌ی رنگی روی تصویر', 'کار نکردنِ بخشی از لمس', 'چشمک زدن یا سیاه شدنِ صفحه'], 'بعد از ضربه یا وقتی تصویر و لمس ایراد پیدا کرد؛ اگه فقط شیشه شکسته، تعویضِ گلس فنی کافیه', 'ال سی دیِ اورجینال رنگ، روشنایی و حساسیتِ اصلی رو داره؛ Soft OLED نزدیک به اصلی و Incell ارزون‌تر ولی با رنگِ مشکیِ خاکستری‌تر و مصرفِ باتریِ بیشتره.'],
-        'back-glass'    => [['ترک یا شکستگیِ شیشه‌ی پشت', 'تیزیِ لبه‌ها', 'از کار افتادنِ شارژِ وایرلس بعد از ضربه'], 'به‌محضِ ترک خوردن، تا رطوبت و گردوغبار وارد گوشی نشه', 'شیشه‌ی اصلی رنگ و بافتِ کارخانه رو داره؛ مدل‌های کپی ممکنه رنگشون کمی متفاوت باشه.'],
-        'rear-camera'   => [['تار شدنِ عکس‌ها', 'لرزش یا صدای تق‌تق هنگامِ فوکوس', 'سیاه شدنِ تصویرِ دوربین', 'لکه یا هاله در عکس (معمولاً شیشه‌ی لنز)'], 'وقتی فوکوس یا لرزشگیر کار نمی‌کنه؛ اگه فقط شیشه‌ی لنز ترک خورده، تعویضِ شیشه کافیه', 'ماژولِ اورجینال کیفیتِ عکس و لرزشگیرِ اصلی رو داره؛ قطعه‌ی دست‌دوم یا کپی ممکنه فوکوسِ کندتری داشته باشه.'],
-        'front-camera'  => [['تار شدنِ سلفی', 'کار نکردنِ دوربینِ جلو', 'خاموش نشدنِ صفحه هنگامِ تماس (سنسورِ مجاورت)', 'صدای ضعیف در تماسِ تصویری'], 'هنگامِ خرابیِ دوربین یا فلتِ سنسور', 'در مدل‌های فیس آیدی‌دار، دوربینِ جلو کنارِ قطعاتِ فیس آیدیه و باید با دقت تعویض بشه.'],
-        'face-id'       => [['پیامِ «Face ID is not available»', 'شناسایی نشدنِ چهره', 'خرابی بعد از ضربه یا ورودِ آب'], 'هنگامِ خرابی؛ معمولاً فلتِ فیس آیدی یا دات پروجکتور آسیب دیده', 'قطعاتِ فیس آیدی با بردِ گوشی جفت (Pair) شدن و فقط تعمیرِ تخصصی جواب می‌ده.'],
-        'charging-port' => [['شارژ نشدن یا قطع و وصل شدنِ کابل', 'شناسایی نشدن در کامپیوتر', 'ضعیف شدنِ صدای میکروفون پایین'], 'وقتی تمیز کردنِ سوکت جواب نداد', 'فلتِ شارژِ اورجینال شارژِ سریع و میکروفونِ سالم رو تضمین می‌کنه.'],
-        'housing'       => [['خم شدنِ بدنه', 'خط و ضربه‌های عمیق', 'لق شدنِ دکمه‌ها'], 'بعد از ضربه یا برای نوسازیِ ظاهرِ گوشی', 'قابِ کپی ممکنه رنگ و ابعادش با اصلی کمی فرق داشته باشه.'],
-        'motherboard'   => [['روشن نشدنِ گوشی', 'ری‌استارتِ مداوم', 'بی‌آنتن شدن یا از کار افتادنِ وای‌فای'], 'وقتی تعمیرِ آی‌سی و برد به‌صرفه نیست', 'بردِ جایگزین باید با مدل و حافظه‌ی گوشی یکی باشه؛ قفلِ iCloud رو قبل از خرید چک کنید.'],
-    ];
-}
 
 function nexv_art_display_title($t) { return trim(explode('|', (string) $t)[0]); }
 function nexv_art_seo_meta($id, $title, $excerpt, $kw = '') {
@@ -60,6 +45,12 @@ function nexv_art_related_ids($aid, $limit = 8) {
     $c = get_transient($key);
     if (is_array($c)) return $c;
     $rel = nexv_art_rel($aid);
+    /* مقاله‌های نسخه‌ی ۲ شناسه‌ی محصول‌ها رو مستقیم دارن (برای دستگاه‌هایی که در seo-hubs نیستن هم کار می‌کنه) */
+    if (!empty($rel['ids'])) {
+        $ids = [];
+        foreach (array_slice(array_map('intval', (array) $rel['ids']), 0, $limit) as $pid) if (get_post_status($pid) === 'publish') $ids[] = $pid;
+        if ($ids) { set_transient($key, $ids, 12 * HOUR_IN_SECONDS); return $ids; }
+    }
     $models = !empty($rel['models']) ? (array) $rel['models'] : array_reverse(array_keys(nexv_hub_models()));   /* بدونِ مدل: از جدیدترین مدل‌ها */
     $ids = [];
     foreach ($models as $ms) {
@@ -116,101 +107,269 @@ function nexv_art_css() {
         . 'html[data-theme="dark"] .art-rel-card,html[data-theme="dark"] .art-more a{background:#15141c;color:#ececf4}html[data-theme="dark"] .art-rel-card img,html[data-theme="dark"] .art-rel-card .ph{background:#1f1d28}';
 }
 
-/* ---------- تولیدِ خودکارِ روزانه ---------- */
+/* ---------- تولیدِ خودکار (نسخه‌ی ۲، آذر ۱۴۰۵) ----------
+ * برای هر محصول («دستگاه + قطعه»، مثلاً iphone-13 + battery) تا چهار نوع مقاله ساخته می‌شه: راهنمای خرید و قیمت
+ * (guide)، علائمِ خرابی (symptoms)، اورجینال یا کپی (original) و آموزشِ تعویض (replace). متن از دانشِ همون قطعه
+ * (seo-knowledge.php) و داده‌ی واقعیِ همون محصول و دستگاه (مشخصاتِ مدل، رنگ/حافظه، قیمت) ساخته می‌شه و پرسش‌های
+ * پرتکرار + اسکیمای FAQ داره. همه‌ی دستگاه‌ها (آیفون ۴ تا جدیدترین، آیپد، اپل واچ) پوشش داده می‌شن، نه فقط ۲۳ مدلِ seo-hubs.
+ * کلید: «دستگاه:قطعه:نوع» (برای مدل‌های seo-hubs همون کلید و نشانیِ قبلی، تا تکراری ساخته نشه).
+ * ترتیب: دستگاه‌ها و قطعه‌های پرجستجو اول و به‌صورتِ «قطری». نشانگر نداریم: هر بار کلیدهای ساخته‌شده خونده می‌شه.
+ * تا رسیدن به NEXV_ART_TARGET مقاله، دسته‌های ۴۰تایی پشتِ سرِ هم ساخته می‌شن؛ بعدش روزی NEXV_ART_DAILY تا.
+ * مقاله‌های کوتاهِ نسخه‌ی ۱ هم با همون نشانی، با متنِ جدید به‌روز می‌شن (_nexv_gen_v).
+ */
+define('NEXV_ART_TARGET', 1050);
+define('NEXV_ART_VER', 2);
+function nexv_art_topics() { return ['guide', 'symptoms', 'original', 'replace']; }
+function nexv_art_alias($part) { $k = nexv_kx(); return (isset($k[$part]) && $k[$part]['hub'] !== '') ? $k[$part]['hub'] : $part; }
+/* نوعِ مقاله برای این قطعه معنی داره؟ */
+function nexv_art_topic_ok($part, $topic, $forQueue = true) {
+    $k = nexv_kx();
+    if (!isset($k[$part])) return false;
+    $P = $k[$part];
+    if ($topic === 'guide') return true;
+    if ($topic === 'symptoms') return !empty($P['sym']) && !empty($P['causes']) && $part !== 'glass-replacement';
+    if ($topic === 'original') return $P['q'] !== '' && (!$forQueue || in_array($part, nexv_kx_orig(), true));
+    if ($topic === 'replace') return !empty($P['steps']) && $P['time'] !== '';
+    return false;
+}
+
+/* فهرستِ «دستگاه + قطعه»ها از روی اسلاگِ محصولات: [dev, part, pid, رتبه‌ی دستگاه] */
 function nexv_art_combos() {
-    $out = [];
-    foreach (nexv_hub_models() as $ms => $m) {
-        $items = nexv_hub_products($ms);
-        if (!$items) continue;
-        foreach (array_keys(nexv_hub_parts()) as $ps) if (nexv_hub_filter_part($items, $ps)) $out[] = [$ms, $ps];
+    $c = get_transient('nexv_art_combos_v2');
+    if (is_array($c)) return $c;
+    global $wpdb;
+    $rows = $wpdb->get_results("SELECT ID, post_name FROM {$wpdb->posts} WHERE post_type = 'nexv_product' AND post_status = 'publish' ORDER BY ID ASC");
+    $pop = nexv_dev_rank();
+    $devKey = []; $out = [];
+    foreach ((array) $rows as $r) {
+        $slug = (string) $r->post_name; $part = ''; $dev = '';
+        foreach (nexv_kx_suffixes() as $s) if (strlen($slug) > strlen($s) + 1 && substr($slug, -strlen($s) - 1) === '-' . $s) { $part = $s; $dev = substr($slug, 0, -strlen($s) - 1); break; }
+        if ($part === '' || !preg_match('/^(iphone|ipad|apple-watch)/', $dev)) continue;
+        if (!isset($devKey[$dev])) {
+            $fam = strpos($dev, 'iphone') === 0 ? 1 : (strpos($dev, 'ipad') === 0 ? 2 : 3);
+            $devKey[$dev] = isset($pop[$dev]) ? [0, $pop[$dev], 0] : [$fam, -(int) $r->ID, 0];   /* بقیه: خانواده، بعد جدیدترها اول */
+        }
+        $out[$dev . ':' . $part] = [$dev, $part, (int) $r->ID, 0];
     }
-    /* مدل‌های پرفروش‌تر اول (۱۳، ۱۱، ۱۲، ۱۴ ...) */
-    $prio = ['iphone-13', 'iphone-11', 'iphone-12', 'iphone-13-pro-max', 'iphone-14', 'iphone-14-pro-max', 'iphone-12-pro-max', 'iphone-15', 'iphone-13-pro', 'iphone-15-pro-max'];
-    usort($out, function ($a, $b) use ($prio) {
-        $pa = array_search($a[0], $prio, true); $pb = array_search($b[0], $prio, true);
-        return [$pa === false ? 99 : $pa, $a[0], $a[1]] <=> [$pb === false ? 99 : $pb, $b[0], $b[1]];
-    });
+    uasort($devKey, function ($a, $b) { return $a <=> $b; });
+    $seq = array_flip(array_keys($devKey));
+    foreach ($out as $k => $row) $out[$k][3] = $seq[$row[0]];
+    $out = array_values($out);
+    set_transient('nexv_art_combos_v2', $out, DAY_IN_SECONDS);
     return $out;
 }
-function nexv_art_generate_one($ms, $ps, $topic) {
-    $genKey = $ms . ':' . $ps . ':' . $topic;
-    global $wpdb;
-    if ($wpdb->get_var($wpdb->prepare("SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_nexv_gen_key' AND meta_value = %s LIMIT 1", $genKey))) return false;
-    $models = nexv_hub_models(); $parts = nexv_hub_parts();
-    if (!isset($models[$ms], $parts[$ps])) return false;
-    $m = $models[$ms]; $p = $parts[$ps];
-    $items = nexv_hub_filter_part(nexv_hub_products($ms), $ps);
-    if (!$items) return false;
-    $pfa = trim(preg_replace('/\s*\(.+\)\s*/u', '', $p['fa']));
-    $full = $pfa . ' ' . $m['fa'];
-    $K = nexv_art_part_knowledge()[$ps] ?? [[], '', ''];
-    $mins = array_filter(array_column($items, 'min'));
-    $min = $mins ? min($mins) : 0;
-    $priceTxt = $min ? 'قیمتِ ' . $full . ' از حدود <b>' . nexv_hub_fa_digits(number_format($min)) . ' تومان</b> شروع می‌شه' : 'قیمتِ این قطعه تلفنی اعلام می‌شه';
-    $spec = $m['fa'] . ' (' . $m['en'] . ') سالِ ' . nexv_hub_fa_digits($m['year']) . ' معرفی شد؛ صفحه‌نمایشِ ' . $m['display'] . '، پردازنده‌ی ' . $m['chip'] . ' و باتریِ حدود ' . nexv_hub_fa_digits(number_format($m['battery'])) . ' میلی‌آمپرساعت.';
-    $list = '<ul>';
-    foreach (array_slice($items, 0, 6) as $it) $list .= '<li><a href="' . esc_url($it['url']) . '">' . esc_html(nexv_art_display_title($it['title'])) . '</a>' . ($it['min'] ? ' — از ' . nexv_hub_fa_digits(number_format($it['min'])) . ' تومان' : '') . '</li>';
-    $list .= '</ul>';
-    $links = '<p>📌 <a href="' . esc_url(nexv_hub_url($ms, $ps)) . '">لیست قیمت ' . esc_html($full) . '</a> — <a href="' . esc_url(nexv_hub_url($ms)) . '">قیمت همه‌ی قطعات ' . esc_html($m['fa']) . '</a></p>';
-    $li = function ($a) { return $a ? '<ul><li>' . implode('</li><li>', array_map('esc_html', $a)) . '</li></ul>' : ''; };
-    $v = abs(crc32($genKey)) % 3;
-    if ($topic === 'guide') {
-        $title = 'راهنمای خرید و قیمت ' . $full . ' | ' . $m['en'] . ' ' . $p['en'] . ' Buying Guide';
-        $slug = $ms . '-' . $ps . '-buying-guide';
-        $intro = ["اگه می‌خواید <b>{$full}</b> بخرید، این راهنمای کوتاه کمک می‌کنه نوعِ مناسب رو با قیمتِ درست انتخاب کنید.",
-                  "خریدِ <b>{$full}</b> با دونستنِ چند نکته‌ی ساده خیلی مطمئن‌تر می‌شه.",
-                  "در این مطلب نکاتِ مهمِ خریدِ <b>{$pfa}</b> مخصوصِ <b>{$m['fa']}</b> رو خلاصه کردیم."][$v];
-        $body = '<p>' . $intro . '</p><p>' . esc_html($spec) . ' ' . esc_html($pfa) . 'ِ این مدل مخصوصِ خودشه و با مدل‌های دیگه (حتی هم‌اندازه) جابه‌جا نمی‌شه.</p>'
-            . '<h2>انواع ' . esc_html($full) . '</h2><p>' . esc_html($K[2]) . '</p>' . $list
-            . '<h2>قیمت</h2><p>' . $priceTxt . '؛ قیمتِ نهایی به نوع و کیفیتِ قطعه بستگی داره.</p>' . $links;
-        $excerpt = 'راهنمای خرید ' . $full . ': انواع قطعه، تفاوت کیفیت‌ها و قیمت روز.';
-        $kw = 'قیمت ' . $full;
-    } elseif ($topic === 'symptoms') {
-        $title = 'علائم خرابی ' . $full . ' و زمان تعویض | ' . $m['en'] . ' ' . $p['en'] . ' Problems';
-        $slug = $ms . '-' . $ps . '-symptoms';
-        $intro = ["چطور بفهمیم <b>{$full}</b> خراب شده؟ این نشانه‌ها رو بررسی کنید.",
-                  "<b>{$pfa}</b> در <b>{$m['fa']}</b> هم مثلِ هر قطعه‌ی دیگه ممکنه خراب بشه؛ با شناختِ علائم، به‌موقع اقدام کنید.",
-                  "اگه به خرابیِ <b>{$full}</b> شک دارید، این مطلبِ کوتاه رو بخونید."][$v];
-        $body = '<p>' . $intro . '</p><h2>علائم خرابی ' . esc_html($full) . '</h2>' . $li($K[0])
-            . '<h2>زمان تعویض</h2><p>' . esc_html($K[1]) . '.</p>'
-            . '<h2>قطعه‌ی جایگزین</h2>' . $list . '<p>' . $priceTxt . '.</p>' . $links;
-        $excerpt = 'علائم خرابی ' . $full . '، زمان مناسب تعویض و قیمت قطعه‌ی جایگزین.';
-        $kw = 'خرابی ' . $full;
-    } else {
-        $title = $full . ' اورجینال یا کپی؟ مقایسه و قیمت | ' . $m['en'] . ' ' . $p['en'] . ' Original vs Copy';
-        $slug = $ms . '-' . $ps . '-original-vs-copy';
-        $body = '<p>یکی از سؤال‌های همیشگی موقعِ تعمیرِ ' . esc_html($m['fa']) . ' اینه که <b>' . esc_html($pfa) . 'ِ اورجینال بخریم یا کپی؟</b></p>'
-            . '<h2>تفاوت‌ها</h2><p>' . esc_html($K[2]) . '</p>'
-            . '<h2>کدوم رو انتخاب کنیم؟</h2><p>اگه گوشی رو طولانی‌مدت نگه می‌دارید یا قصدِ فروش دارید، اورجینال ارزشِ گوشی رو حفظ می‌کنه؛ برای بودجه‌ی محدود، گزینه‌های باکیفیتِ غیراصلی هم وجود داره.</p>'
-            . $list . '<p>' . $priceTxt . '.</p>' . $links;
-        $excerpt = 'مقایسه‌ی ' . $full . ' اورجینال و کپی: کیفیت، دوام و قیمت.';
-        $kw = $full . ' اورجینال';
+add_action('save_post_nexv_product', function () { delete_transient('nexv_art_combos_v2'); });
+/* صفِ ساخت: [اولویت, رتبه‌ی دستگاه, رتبه‌ی قطعه, شماره‌ی نوع, dev, part, pid, topic] */
+function nexv_art_queue() {
+    $pr = nexv_part_rank();
+    $q = [];
+    foreach (nexv_art_combos() as $c) {
+        $p = $pr[$c[1]] ?? 40;
+        foreach (nexv_art_topics() as $ti => $topic) if (nexv_art_topic_ok($c[1], $topic)) $q[] = [$c[3] + $p + $ti * 4, $c[3], $p, $ti, $c[0], $c[1], $c[2], $topic];
     }
-    $slug = sanitize_title($slug);
-    if (get_page_by_path($slug, OBJECT, 'nexv_article')) return false;
-    $id = wp_insert_post(['post_type' => 'nexv_article', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $title, 'post_excerpt' => $excerpt, 'post_content' => $body]);
+    usort($q, function ($a, $b) { return [$a[0], $a[1], $a[2], $a[3]] <=> [$b[0], $b[1], $b[2], $b[3]]; });
+    return $q;
+}
+
+/* متن و مشخصاتِ یک مقاله؛ null اگه داده کافی نیست */
+function nexv_art_build($pid, $topic) {
+    if (!function_exists('nexv_sp_info') || !get_post($pid)) return null;
+    $i = nexv_sp_info($pid);
+    $P = $i['P'];
+    if (!$P || $i['dev'] === '' || !nexv_art_topic_ok($i['part'], $topic, false)) return null;
+    $e = 'esc_html';
+    $alias = nexv_art_alias($i['part']);
+    $genKey = $i['dev'] . ':' . $alias . ':' . $topic;
+    $v = abs(crc32($genKey)) % 3;
+    $full = $i['full']; $pname = $i['pname']; $dev = $i['devFa'] !== '' ? $i['devFa'] : $full; $devEn = $i['devEn'];
+    $en = trim(($devEn !== '' ? $devEn . ' ' : '') . $P['en']);
+    $price = $i['price'];
+    $priceTxt = $price > 0 ? 'قیمتِ ' . $e($full) . ' در نکس وی از حدودِ <b>' . $e(nexv_sp_money($price)) . '</b> شروع می‌شه' : 'قیمتِ ' . $e($full) . ' با نرخِ ارز تغییر می‌کنه و تلفنی یا در واتساپ اعلام می‌شه';
+    $ul = function ($a) use ($e) { return $a ? '<ul><li>' . implode('</li><li>', array_map($e, $a)) . '</li></ul>' : ''; };
+    $ol = function ($a) use ($e) { return $a ? '<ol><li>' . implode('</li><li>', array_map($e, $a)) . '</li></ol>' : ''; };
+    /* معرفیِ دستگاه با مشخصاتِ واقعیِ همون مدل */
+    $noun = ['iphone' => 'گوشی', 'ipad' => 'تبلت', 'watch' => 'ساعت'][$i['family']] ?? 'دستگاه';
+    if ($i['specs']) {
+        $s = $i['specs'];
+        $devLine = $e($dev) . ($devEn !== '' ? ' (' . $e($devEn) . ')' : '') . ' سالِ ' . $e(nexv_sp_digits($s['year'])) . ' معرفی شد؛ صفحه‌نمایشِ ' . $e($s['display']) . '، پردازنده‌ی ' . $e($s['chip']) . ' و باتریِ حدودِ ' . $e(nexv_sp_num($s['battery'])) . ' میلی‌آمپرساعت داره.';
+    } else {
+        $devLine = 'این مطلب مخصوصِ ' . $e($dev) . ($devEn !== '' ? ' (' . $e($devEn) . ')' : '') . ' نوشته شده.';
+    }
+    $devLine .= ' ' . $e($pname) . 'ِ این ' . $noun . ' مخصوصِ همین مدله و با مدل‌های دیگه (حتی هم‌اندازه) جابه‌جا نمی‌شه.';
+    $opts = [];
+    if ($i['colors']) $opts[] = 'رنگ‌های ' . implode('، ', array_slice($i['colors'], 0, 8));
+    if ($i['storages']) $opts[] = 'حافظه‌های ' . implode('، ', array_slice($i['storages'], 0, 6));
+    foreach ($i['groups'] as $g) if (!empty($g['label']) && !empty($g['options'])) $opts[] = $g['label'] . ': ' . implode('، ', array_slice((array) $g['options'], 0, 6));
+    $optLine = $opts ? 'این محصول با این گزینه‌ها عرضه می‌شه: ' . implode('؛ ', $opts) . '.' : '';
+    $hub = in_array($i['part'], ['battery', 'lcd', 'back-glass', 'rear-camera', 'front-camera', 'face-id-flex', 'charging-port-flex', 'housing', 'motherboard'], true) ? nexv_sp_hub_copy($i) : ['intro' => '', 'faq' => []];
+    $needsOpen = !in_array($i['part'], ['sim-tray', 'screen-protector', 'camera-lens-protector', 'bottom-screws', 'box'], true);
+    /* قطعه‌های دیگه‌ی همین دستگاه */
+    $sib = nexv_sp_siblings($i);
+    $sibHtml = '';
+    if ($sib) {
+        $off = abs(crc32($genKey . 's')) % count($sib);
+        $pick = array_slice(array_merge(array_slice($sib, $off), array_slice($sib, 0, $off)), 0, 5);
+        $sibHtml = '<h2>قطعه‌های دیگرِ ' . $e($dev) . '</h2><ul>';
+        foreach ($pick as $s) $sibHtml .= '<li><a href="' . esc_url(get_permalink($s)) . '">' . $e(nexv_sp_digits(trim(explode('|', html_entity_decode($s->post_title, ENT_QUOTES, 'UTF-8'))[0]))) . '</a></li>';
+        $sibHtml .= '</ul>';
+    }
+    $links = '<p>📌 <a href="' . esc_url($i['url']) . '">خرید ' . $e($full) . '</a>';
+    if ($i['hubModel'] !== '' && function_exists('nexv_hub_url')) {
+        if ($i['hubPart'] !== '') $links .= ' — <a href="' . esc_url(nexv_hub_url($i['hubModel'], $i['hubPart'])) . '">لیست قیمت ' . $e($full) . '</a>';
+        $links .= ' — <a href="' . esc_url(nexv_hub_url($i['hubModel'])) . '">قیمت همه‌ی قطعات ' . $e($dev) . '</a>';
+    } elseif ($i['cat']) { $cl = get_term_link($i['cat']); if (!is_wp_error($cl)) $links .= ' — <a href="' . esc_url($cl) . '">همه‌ی قطعات ' . $e($dev) . '</a>'; }
+    $links .= '</p>';
+    $isOrig = in_array($i['part'], nexv_kx_orig(), true);
+    $fitA = 'این قطعه فقط به ' . $dev . ($devEn !== '' ? ' (' . $devEn . ')' : '') . ' می‌خوره. مدلِ دقیقِ دستگاه رو از مسیرِ Settings > General > About ببینید و اگه مطمئن نیستید قبل از سفارش با ما هماهنگ کنید.';
+    $faq = [];
+
+    if ($topic === 'guide') {
+        $title = 'راهنمای خرید و قیمت ' . $full . ' | ' . $en . ' Buying Guide';
+        $slug = $i['dev'] . '-' . $alias . '-buying-guide';
+        $intro = ["اگه می‌خواید <b>{$e($full)}</b> بخرید، این راهنما کمک می‌کنه نوعِ مناسب رو با قیمتِ درست انتخاب کنید.",
+                  "خریدِ <b>{$e($full)}</b> با دونستنِ چند نکته‌ی ساده خیلی مطمئن‌تر می‌شه.",
+                  "در این مطلب نکاتِ مهمِ خریدِ <b>{$e($pname)}</b> مخصوصِ <b>{$e($dev)}</b> رو کنارِ هم گذاشتیم."][$v];
+        $tips = [$fitA];
+        if ($optLine !== '') $tips[] = $optLine;
+        if (!empty($P['causes'])) $tips[] = 'اگه قطعه‌ی قبلی زودتر از موعد خراب شده، علتش رو هم برطرف کنید (مثلاً: ' . $P['causes'][0] . ').';
+        if ($needsOpen && !empty($P['steps'])) $tips[] = 'قطعه رو قبل از چسب‌کاری و بستنِ کاملِ دستگاه تست کنید. ' . $P['time'] . '.';
+        $tips[] = 'از فروشنده‌ای بخرید که امکانِ تست و مشاوره‌ی قبل از خرید می‌ده.';
+        $body = '<p>' . $intro . '</p><p>' . $e($P['role']) . '</p><p>' . $devLine . '</p>' . ($hub['intro'] !== '' ? '<p>' . $e($hub['intro']) . '</p>' : '')
+            . ($P['q'] !== '' ? '<h2>' . ($isOrig ? 'انواع و کیفیت‌های ' . $e($full) : 'نکته‌ی انتخاب') . '</h2><p>' . $e($P['q']) . '</p>' : '')
+            . '<h2>قبل از خرید به چه نکاتی دقت کنیم؟</h2>' . $ul($tips)
+            . '<h2>قیمت ' . $e($full) . '</h2><p>' . $priceTxt . '؛ قیمتِ نهایی به نوع و کیفیتِ قطعه بستگی داره.</p>'
+            . ($P['when'] !== '' ? '<h2>کی وقتِ تعویضه؟</h2><p>' . $e($P['when']) . '.</p>' : '');
+        $excerpt = 'راهنمای خرید ' . $full . ': کارِ قطعه، انواع و کیفیت‌ها، نکات قبل از خرید و قیمت روز.';
+        $kw = 'قیمت ' . $full;
+        $faq[] = ['قیمت ' . $full . ' چقدر است؟', wp_strip_all_tags($priceTxt) . '.'];
+        if ($P['q'] !== '') $faq[] = [$isOrig ? $full . ' اورجینال بخرم یا کپی؟' : 'هنگام خرید ' . $full . ' به چه نکته‌ای دقت کنم؟', $P['q']];
+        $faq[] = ['این ' . $pname . ' به کدام مدل می‌خورد؟', $fitA];
+        foreach (array_slice($hub['faq'], 0, 1) as $hq) $faq[] = [$hq[0], $hq[1]];
+    } elseif ($topic === 'symptoms') {
+        $title = 'علائم خرابی ' . $full . ' و زمان تعویض | ' . $en . ' Problems';
+        $slug = $i['dev'] . '-' . $alias . '-symptoms';
+        $intro = ["چطور بفهمیم <b>{$e($full)}</b> خراب شده؟ این نشانه‌ها رو یکی‌یکی بررسی کنید.",
+                  "<b>{$e($pname)}</b> در <b>{$e($dev)}</b> هم مثلِ هر قطعه‌ی دیگه ممکنه خراب بشه؛ با شناختِ علائم، به‌موقع اقدام کنید تا خرابی به قطعه‌های دیگه نرسه.",
+                  "اگه به خرابیِ <b>{$e($full)}</b> شک دارید، قبل از هر هزینه‌ای این مطلب رو بخونید."][$v];
+        $body = '<p>' . $intro . '</p><p>' . $e($P['role']) . '</p><p>' . $devLine . '</p>'
+            . '<h2>علائم خرابی ' . $e($full) . '</h2>' . $ul($P['sym'])
+            . '<h2>چرا ' . $e($pname) . ' خراب می‌شود؟</h2>' . $ul($P['causes'])
+            . '<h2>زمان تعویض</h2><p>' . $e($P['when']) . '.</p>'
+            . ($P['risk'] !== '' ? '<h2>اگه تعویض رو عقب بندازیم چه می‌شه؟</h2><p>' . $e($P['risk']) . '</p>' : '')
+            . ($P['care'] ? '<h2>چطور از خرابیِ دوباره جلوگیری کنیم؟</h2>' . $ul($P['care']) : '')
+            . '<h2>قطعه‌ی جایگزین</h2><p>' . $priceTxt . '. ' . $e($P['time'] !== '' ? 'زمانِ تعویض: ' . $P['time'] . '.' : '') . '</p>';
+        $excerpt = 'علائم خرابی ' . $full . '، علت‌های خرابی، زمان مناسب تعویض و قیمت قطعه‌ی جایگزین.';
+        $kw = 'خرابی ' . $full;
+        $faq[] = ['علائم خرابی ' . $full . ' چیست؟', implode('؛ ', $P['sym']) . '.'];
+        $faq[] = [$full . ' چه زمانی باید عوض شود؟', $P['when'] . '.'];
+        if ($P['risk'] !== '') $faq[] = ['اگر ' . $pname . 'ِ خراب را عوض نکنم چه می‌شود؟', $P['risk']];
+    } elseif ($topic === 'original') {
+        $title = $full . ' اورجینال یا کپی؟ مقایسه و قیمت | ' . $en . ' Original vs Copy';
+        $slug = $i['dev'] . '-' . $alias . '-original-vs-copy';
+        $intro = ['یکی از سؤال‌های همیشگی موقعِ تعمیرِ ' . $e($dev) . ' اینه که <b>' . $e($pname) . 'ِ اورجینال بخریم یا کپی؟</b>',
+                  'تفاوتِ قیمتِ <b>' . $e($full) . '</b> اورجینال و کپی کم نیست؛ ولی آیا این تفاوت ارزشش رو داره؟',
+                  'قبل از خریدِ <b>' . $e($full) . '</b> بهتره بدونید نسخه‌ی اورجینال و غیراصلی دقیقاً چه فرقی با هم دارن.'][$v];
+        $body = '<p>' . $intro . '</p><p>' . $devLine . '</p>'
+            . '<h2>' . ($isOrig ? 'تفاوت‌ها' : 'نکته‌های مهمِ انتخاب') . '</h2><p>' . $e($P['q']) . '</p>'
+            . '<h2>کدوم رو انتخاب کنیم؟</h2><p>اگه ' . $noun . ' رو طولانی‌مدت نگه می‌دارید یا قصدِ فروش دارید، قطعه‌ی اورجینال ارزشِ دستگاه رو حفظ می‌کنه؛ برای بودجه‌ی محدود، گزینه‌های باکیفیتِ غیراصلی هم جواب می‌ده، به شرطی که از فروشنده‌ی مطمئن بخرید.</p>'
+            . '<h2>چطور قطعه‌ی باکیفیت رو تشخیص بدیم؟</h2>' . $ul(['قطعه رو قبل از نصبِ نهایی روی دستگاه تست کنید', 'ظاهر، کانکتور و وزنِ قطعه رو با قطعه‌ی قبلی مقایسه کنید', 'قیمتِ خیلی پایین‌تر از بازار معمولاً نشونه‌ی کیفیتِ پایینه', 'از فروشنده درباره‌ی شرایطِ تعویض بپرسید'])
+            . ($P['care'] ? '<h2>بعد از تعویض</h2>' . $ul($P['care']) : '')
+            . '<h2>قیمت</h2><p>' . $priceTxt . '.</p>';
+        $excerpt = 'مقایسه‌ی ' . $full . ' اورجینال و کپی: تفاوت کیفیت، دوام، روش تشخیص و قیمت.';
+        $kw = $full . ' اورجینال';
+        $faq[] = [$full . ' اورجینال بهتر است یا کپی؟', $P['q']];
+        $faq[] = ['قیمت ' . $full . ' چقدر است؟', wp_strip_all_tags($priceTxt) . '.'];
+        if ($i['family'] === 'iphone' && in_array($i['part'], ['battery', 'lcd', 'rear-camera', 'high-capacity-battery'], true))
+            $faq[] = ['بعد از تعویضِ ' . $pname . ' پیامِ «Unknown Part» نمایش داده می‌شود؟', 'در آیفون‌های جدیدتر، بعد از تعویضِ بعضی قطعات مثلِ باتری، صفحه و دوربین، این پیام در تنظیمات دیده می‌شه. این پیام فقط جنبه‌ی اطلاع‌رسانی داره و روی کارکردِ قطعه‌ی سالم اثری نداره.'];
+    } else {
+        $title = 'آموزش تعویض ' . $full . '؛ مراحل، زمان و هزینه | ' . $en . ' Replacement';
+        $slug = $i['dev'] . '-' . $alias . '-replacement';
+        $intro = ["تعویضِ <b>{$e($full)}</b> چطور انجام می‌شه و چقدر زمان می‌بره؟ در این مطلب مراحلِ کار رو قدم‌به‌قدم مرور می‌کنیم.",
+                  "اگه می‌خواید بدونید تعمیرکار برای تعویضِ <b>{$e($pname)}</b> روی <b>{$e($dev)}</b> چه کارهایی انجام می‌ده، این راهنما برای شماست.",
+                  "قبل از سپردنِ <b>{$e($dev)}</b> به تعمیرکار برای تعویضِ <b>{$e($pname)}</b>، بهتره با مراحل و زمانِ کار آشنا باشید."][$v];
+        $body = '<p>' . $intro . '</p><p>' . $devLine . '</p>'
+            . '<h2>قبل از شروع</h2><p>زمانِ کار: ' . $e($P['time']) . '. ' . ($needsOpen ? 'باز کردنِ دستگاه ابزارِ دقیق و تجربه می‌خواد؛ قبلش از اطلاعات بکاپ بگیرید و اگه تجربه ندارید کار رو به تعمیرکارِ مطمئن بسپارید.' : 'این کار رو می‌تونید خودتون هم انجام بدید.') . '</p>'
+            . '<h2>مراحل تعویض ' . $e($full) . '</h2>' . $ol($P['steps'])
+            . ($P['care'] ? '<h2>بعد از تعویض</h2>' . $ul($P['care']) : '')
+            . '<h2>هزینه‌ی تعویض</h2><p>' . $priceTxt . '.' . ($needsOpen ? ' اجرتِ نصب جدا از قیمتِ قطعه حساب می‌شه و به مدلِ دستگاه و تعمیرگاه بستگی داره.' : '') . '</p>'
+            . ($P['when'] !== '' ? '<h2>چه زمانی باید عوض بشه؟</h2><p>' . $e($P['when']) . '.</p>' : '');
+        $excerpt = 'آموزش تعویض ' . $full . ': مراحل قدم‌به‌قدم، زمان و سختی کار، نکات بعد از تعویض و هزینه.';
+        $kw = 'تعویض ' . $full;
+        $faq[] = ['تعویض ' . $full . ' چقدر زمان می‌برد؟', $P['time'] . '.'];
+        $faq[] = ['می‌توانم ' . $full . ' را خودم عوض کنم؟', $needsOpen ? 'مراحلِ کلی: ' . implode('؛ ', array_slice($P['steps'], 0, 3)) . ' و ... . این کار ابزارِ دقیق و تجربه می‌خواد؛ اگه مطمئن نیستید به تعمیرکار بسپارید.' : 'بله؛ ' . implode('؛ ', array_slice($P['steps'], 0, 3)) . '.'];
+        if ($needsOpen && $i['family'] !== '') $faq[] = ['بعد از تعویض، دستگاه ضدِآب می‌ماند؟', 'با باز شدنِ دستگاه چسبِ آب‌بندیِ کارخانه از بین می‌ره. اگه چسبِ دورِ صفحه با نوعِ نو جایگزین بشه، مقاومت تا حدِ زیادی برمی‌گرده ولی دیگه مثلِ روزِ اول تضمینی نیست.'];
+    }
+    $body .= '<h2>پرسش‌های پرتکرار</h2>';
+    foreach ($faq as $f) $body .= '<h3>' . $e($f[0]) . '</h3><p>' . $e($f[1]) . '</p>';
+    $body .= $sibHtml . $links;
+    $relIds = [(int) $pid];
+    foreach (array_slice($sib, 0, 7) as $sp) $relIds[] = (int) $sp->ID;
+    return ['key' => $genKey, 'title' => $title, 'slug' => sanitize_title($slug), 'excerpt' => $excerpt, 'kw' => $kw, 'body' => $body, 'faq' => $faq, 'dev' => $i['dev'], 'alias' => $alias, 'ids' => $relIds];
+}
+function nexv_art_save_meta($id, $a) {
+    update_post_meta($id, '_nexv_gen_key', $a['key']);
+    update_post_meta($id, '_nexv_gen_v', NEXV_ART_VER);
+    update_post_meta($id, '_nexv_faq', wp_slash(wp_json_encode($a['faq'], JSON_UNESCAPED_UNICODE)));
+    /* «محصولاتِ مرتبط» زیرِ مقاله: خودِ همین محصول + چند قطعه‌ی دیگه‌ی همون دستگاه (ids)؛ models/parts برای «مقاله‌های مرتبط» */
+    $hubParts = function_exists('nexv_hub_parts') ? nexv_hub_parts() : [];
+    update_post_meta($id, '_nexv_rel', wp_json_encode(['models' => [$a['dev']], 'parts' => isset($hubParts[$a['alias']]) ? [$a['alias']] : [], 'ids' => $a['ids']]));
+    nexv_art_seo_meta($id, $a['title'], $a['excerpt'], $a['kw']);
+}
+function nexv_art_generate_one($pid, $topic) {
+    $a = nexv_art_build($pid, $topic);
+    if (!$a || $a['slug'] === '') return false;
+    global $wpdb;
+    if ($wpdb->get_var($wpdb->prepare("SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_nexv_gen_key' AND meta_value = %s LIMIT 1", $a['key']))) return false;
+    if (get_page_by_path($a['slug'], OBJECT, 'nexv_article')) return false;
+    $id = wp_insert_post(['post_type' => 'nexv_article', 'post_status' => 'publish', 'post_name' => $a['slug'], 'post_title' => $a['title'], 'post_excerpt' => $a['excerpt'], 'post_content' => wp_slash($a['body'])]);
     if (!$id || is_wp_error($id)) return false;
-    update_post_meta($id, '_nexv_gen_key', $genKey);
-    update_post_meta($id, '_nexv_rel', wp_json_encode(['models' => [$ms], 'parts' => [$ps]]));
-    nexv_art_seo_meta($id, $title, $excerpt, $kw);
+    nexv_art_save_meta($id, $a);
     return true;
 }
+/* مقاله‌های کوتاهِ نسخه‌ی قبل: همون نشانی، متنِ جدید */
+function nexv_art_upgrade_batch($n = 40) {
+    global $wpdb;
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT k.post_id, k.meta_value AS gk FROM {$wpdb->postmeta} k
+        JOIN {$wpdb->posts} p ON p.ID = k.post_id AND p.post_type = 'nexv_article' AND p.post_status = 'publish'
+        LEFT JOIN {$wpdb->postmeta} v ON v.post_id = k.post_id AND v.meta_key = '_nexv_gen_v'
+        WHERE k.meta_key = '_nexv_gen_key' AND v.meta_id IS NULL LIMIT %d", $n));
+    $done = 0;
+    foreach ((array) $rows as $r) {
+        $id = (int) $r->post_id;
+        update_post_meta($id, '_nexv_gen_v', NEXV_ART_VER);   /* حتی اگه نشه ساخت، دوباره سراغش نمیایم */
+        $bits = explode(':', (string) $r->gk);
+        if (count($bits) !== 3) continue;
+        /* محصولِ همین «دستگاه + قطعه»: اسلاگ = دستگاه-قطعه (نامِ قطعه در seo-hubs ممکنه فرق کنه: display ← lcd) */
+        $pid = 0;
+        foreach (nexv_kx() as $part => $P) {
+            if ($part !== $bits[1] && $P['hub'] !== $bits[1]) continue;
+            $p = get_page_by_path($bits[0] . '-' . $part, OBJECT, 'nexv_product');
+            if ($p && $p->post_status === 'publish') { $pid = (int) $p->ID; break; }
+        }
+        $a = $pid ? nexv_art_build($pid, $bits[2]) : null;
+        if (!$a || $a['key'] !== $r->gk) continue;
+        wp_update_post(['ID' => $id, 'post_name' => get_post_field('post_name', $id), 'post_title' => $a['title'], 'post_excerpt' => $a['excerpt'], 'post_content' => wp_slash($a['body'])]);
+        nexv_art_save_meta($id, $a);
+        $done++;
+    }
+    return ['found' => count((array) $rows), 'done' => $done];
+}
+function nexv_art_count() { return (int) (wp_count_posts('nexv_article')->publish ?? 0); }
 function nexv_art_run_batch($n = NEXV_ART_DAILY) {
     if (get_transient('nexv_art_lock')) return 0;
     set_transient('nexv_art_lock', 1, 900);
     @set_time_limit(600);
-    $topics = ['guide', 'symptoms', 'original'];
-    $combos = nexv_art_combos();
-    $total = count($combos) * 3;
-    $cursor = (int) get_option('nexv_art_cursor', 0);
+    global $wpdb;
+    $have = array_flip((array) $wpdb->get_col("SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_nexv_gen_key'"));
+    $queue = nexv_art_queue();
     $made = 0; $tries = 0;
-    while ($made < $n && $cursor < $total && $tries < $n * 6) {
-        $c = $combos[intdiv($cursor, 3)];
-        if (nexv_art_generate_one($c[0], $c[1], $topics[$cursor % 3])) $made++;
-        $cursor++; $tries++;
+    foreach ($queue as $c) {
+        if ($made >= $n || $tries >= $n * 8) break;
+        if (isset($have[$c[4] . ':' . nexv_art_alias($c[5]) . ':' . $c[7]])) continue;
+        $tries++;
+        if (nexv_art_generate_one($c[6], $c[7])) $made++;
     }
-    update_option('nexv_art_cursor', $cursor, false);
-    update_option('nexv_art_last', ['date' => (new DateTime('now', new DateTimeZone('Asia/Tehran')))->format('Y-m-d'), 'made' => $made, 'cursor' => $cursor, 'total' => $total], false);
+    update_option('nexv_art_last', ['date' => (new DateTime('now', new DateTimeZone('Asia/Tehran')))->format('Y-m-d'), 'made' => $made, 'total' => count($queue), 'have' => count($have) + $made, 'count' => nexv_art_count()], false);
     if ($made && function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['articles']);
     delete_transient('nexv_art_lock');
     return $made;
@@ -223,19 +382,32 @@ function nexv_art_next_16() {
 add_action('init', function () { if (!wp_next_scheduled('nexv_art_daily')) wp_schedule_event(nexv_art_next_16(), 'daily', 'nexv_art_daily'); });
 add_action('nexv_art_daily', function () { nexv_art_run_batch(); });
 add_action('shutdown', function () {
+    if (get_transient('nexv_art_lock') || get_transient('nexv_art_tried')) return;
     $now = new DateTime('now', new DateTimeZone('Asia/Tehran'));
-    /* شروعِ اولیه: یک‌بار ۳۰ مقاله همون اول (منتظرِ ساعتِ ۱۶ نمی‌مونه) */
-    $boot = !get_option('nexv_art_boot_v1');
-    if (!$boot && (int) $now->format('G') < 16) return;
-    $last = (array) get_option('nexv_art_last', []);
-    if ((!$boot && ($last['date'] ?? '') === $now->format('Y-m-d')) || get_transient('nexv_art_lock') || get_transient('nexv_art_tried')) return;
-    set_transient('nexv_art_tried', 1, 600);
+    /* ۱) به‌روزرسانیِ مقاله‌های نسخه‌ی قبل  ۲) رسوندنِ تعداد به NEXV_ART_TARGET  ۳) سهمِ روزانه بعد از ساعتِ ۱۶ */
+    $upgrade = get_option('nexv_art_upgrade_v2') !== 'done';
+    $boost = !$upgrade && get_option('nexv_art_boost_v2') !== 'done';
+    if (!$upgrade && !$boost) {
+        if ((int) $now->format('G') < 16) return;
+        $last = (array) get_option('nexv_art_last', []);
+        if (($last['date'] ?? '') === $now->format('Y-m-d')) return;
+    }
+    set_transient('nexv_art_tried', 1, ($upgrade || $boost) ? 90 : 600);
     if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request();
     elseif (function_exists('litespeed_finish_request')) @litespeed_finish_request();
     elseif (!is_admin()) return;
     @ignore_user_abort(true);
-    if ($boot) update_option('nexv_art_boot_v1', time(), false);
-    nexv_art_run_batch();
+    if ($upgrade) {
+        @set_time_limit(300);
+        $r = nexv_art_upgrade_batch(40);
+        if (!$r['found']) update_option('nexv_art_upgrade_v2', 'done', false);
+        if (function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['articles']);
+    } elseif ($boost) {
+        $left = NEXV_ART_TARGET - nexv_art_count();
+        if ($left <= 0 || !nexv_art_run_batch(min(40, $left))) update_option('nexv_art_boost_v2', 'done', false);
+    } else {
+        nexv_art_run_batch();
+    }
 }, 998);
 
 /* =========================================================================
