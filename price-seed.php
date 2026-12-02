@@ -34,7 +34,8 @@ function nexv_price_seed_batch($file, $pos, $n = 250) {
         if ((int) get_post_meta($pid, '_nexv_price', true) > 0) {
             /* فایلِ «-override» (قیمتِ سایتِ خودِ مالک، apple-service.ir) جای قیمتِ تخمینیِ seed های قبلی رو هم می‌گیره؛
                ولی فقط اگه همون قیمتِ seed دست‌نخورده باشه (تاریخش همون تاریخِ seed). قیمتِ مالک هیچ‌وقت عوض نمی‌شه. */
-            $seeded = (string) get_post_meta($pid, '_nexv_price_src', true) !== '' && (int) get_post_meta($pid, '_nexv_price_updated', true) === $ts;
+            /* «تاریخِ seed» = حدودِ NEXV_PRICE_SEED_DATE (اختلافِ منطقه‌ی زمانی بینِ اجراها مهم نیست)؛ ذخیره‌ی مالک همیشه تاریخِ همون روز رو می‌گیره */
+            $seeded = abs((int) get_post_meta($pid, '_nexv_price_updated', true) - $ts) < 2 * DAY_IN_SECONDS;
             if (!$override || !$seeded) continue;
         }
         if (function_exists('nexv_variant_prices') && nexv_variant_prices($pid)) continue;                     /* قیمتِ متغیرهای مالک */
