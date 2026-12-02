@@ -4283,6 +4283,8 @@ if (file_exists(get_template_directory() . '/seo-landing.php')) require_once get
 /* دانشِ قطعه‌ها + سئوی صفحه‌ی تک‌تکِ محصولات (قبل از موتورِ مقاله‌ها که از هر دو استفاده می‌کنه) */
 if (file_exists(get_template_directory() . '/seo-knowledge.php')) require_once get_template_directory() . '/seo-knowledge.php';
 if (file_exists(get_template_directory() . '/seo-product.php')) require_once get_template_directory() . '/seo-product.php';
+/* قیمتِ بازار برای محصولاتِ بدونِ قیمت (seed/prices-*.json، یک‌بار) */
+if (file_exists(get_template_directory() . '/price-seed.php')) require_once get_template_directory() . '/price-seed.php';
 if (file_exists(get_template_directory() . '/articles-engine.php')) require_once get_template_directory() . '/articles-engine.php';
 function nexv_b64u($bin) { return rtrim(strtr(base64_encode($bin), '+/', '-_'), '='); }
 function nexv_vapid() {
