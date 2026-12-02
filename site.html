@@ -249,6 +249,15 @@ section{padding:80px 0;}
 .section-tag{color:var(--accent); font-weight:700; font-size:13px; letter-spacing:1px;}
 .section-title{font-size:clamp(28px,4vw,40px); font-weight:800; margin-top:10px; letter-spacing:-.5px;}
 .section-sub{color:var(--text-dim); margin-top:14px; font-size:16px; line-height:1.8;}
+/* صفحه‌ی فهرستِ یک دسته: مسیرِ راهنما + سرتیترِ همون دسته به‌جای اسلایدرِ صفحه‌ی اصلی */
+body.landing-view #products{padding-top:34px;}
+.landing-crumbs{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; font-size:12.5px; color:var(--text-dim); margin-bottom:10px;}
+.landing-crumbs a{color:var(--text-dim); text-decoration:none;}
+.landing-crumbs a:hover{color:var(--accent);}
+.landing-crumbs [aria-current]{color:var(--text); font-weight:700;}
+.landing-crumbs .lc-sep{opacity:.5;}
+.landing-title{font-size:clamp(22px, 4vw, 32px); margin-top:0;}
+body.landing-view .section-sub{font-size:13.5px;}
 .reveal{opacity:0; transform:translateY(30px); transition:opacity .7s ease, transform .7s ease;}
 .reveal.in{opacity:1; transform:translateY(0);}
 
@@ -3035,10 +3044,11 @@ document.addEventListener('click', e=>{
 });
 window.addEventListener('pageshow', ()=>{ try{ rememberShopUrl(); }catch(_){} });
 function updateUrlForSelectedCategory(replace){
-  if(!selectedCatPath.length){ setUrl(HOME_URL, replace); return; }
+  if(!selectedCatPath.length){ setUrl(HOME_URL, replace); syncLandingHead(); return; }
   const slug = selectedCatPath[selectedCatPath.length - 1];
   const cat = CATS.find(c => c.slug === slug);
   setUrl(cat && cat.url ? cat.url : HOME_URL, replace);
+  syncLandingHead();
 }
 
 document.getElementById('advFilterApply')?.addEventListener('click', ()=>{
@@ -3067,7 +3077,9 @@ function goToCategory(slug, opts){
   renderAdvancedFilter();
   applyAdvancedFilter();
   if(opts.history !== false) updateUrlForSelectedCategory(!!opts.replace);
-  if(opts.scroll !== false) document.getElementById('products')?.scrollIntoView({behavior:'smooth'});
+  else syncLandingHead();
+  /* در صفحه‌ی خودِ دسته، فهرست از همون بالای صفحه شروع می‌شه و پرشِ خودکار لازم نیست */
+  if(opts.scroll !== false && !document.body.classList.contains('landing-view')) document.getElementById('products')?.scrollIntoView({behavior:'smooth'});
 }
 
 /* ---------- صفحه‌ی جداگانه‌ی محصولاتِ یک برچسب (مثلاً «پرفروش») ----------
@@ -3100,6 +3112,54 @@ function renderTagView(tag){
 }
 
 /* دکمه‌ی Back/Forward مرورگر: محتوای صفحه دقیقاً با آدرسِ جدید هماهنگ می‌شه */
+/* ---------- صفحه‌ی دسته شبیهِ یک صفحه‌ی فهرستِ واقعی ----------
+   وقتی صفحه از پیوندِ یکتای یک دسته باز می‌شه (window.NEXV_PAGE_HEAD از سمتِ سرور)، بخش‌های مخصوصِ
+   صفحه‌ی اصلی (اسلایدر، ویژگی‌ها، ویترین، وبلاگ) کنار می‌رن و بالای فهرست مسیرِ راهنما + سرتیترِ (h1)
+   همون دسته میاد. قبلاً h1 این صفحه‌ها متنِ اسلایدرِ صفحه‌ی اصلی بود. با عوض‌شدنِ دسته داخلِ همین
+   صفحه، سرتیتر هم با دسته‌ی جدید هماهنگ می‌شه (syncLandingHead). */
+function drawLandingHead(ph){
+  const head = document.querySelector('#products .section-head');
+  if(!head || !ph) return;
+  const crumbs = (ph.crumbs || []).map((c, i, a) => i === a.length - 1
+    ? `<span aria-current="page">${escHtml(c.name)}</span>`
+    : `<a href="${escHtml(c.url || HOME_URL)}">${escHtml(c.name)}</a>`).join('<span class="lc-sep">›</span>');
+  head.innerHTML = `<nav class="landing-crumbs" aria-label="مسیر">${crumbs}</nav>
+    <h1 class="section-title landing-title">${escHtml(ph.h1 || '')}</h1>
+    ${ph.desc ? `<p class="section-sub">${escHtml(ph.desc)}</p>` : ''}`;
+  head.classList.add('in');
+}
+function landingHeadFor(cat){
+  const chain = []; let c = cat, guard = 0;
+  while(c && guard++ < 10){ chain.unshift(c); c = Number(c.parent) ? CATS.find(x => String(x.id) === String(c.parent)) : null; }
+  const names = chain.map(x => x.name), root = names[0];
+  const pi = names.findIndex(n => String(n).indexOf('قطعات') === 0);
+  let h1 = cat.name;
+  if(pi >= 0){
+    const rest = names.slice(pi + 1);
+    if(!rest.length) h1 = names[pi];
+    else { const leaf = rest[rest.length - 1], joined = rest.join(' '); h1 = 'قطعات ' + (leaf.includes(root) ? leaf : (joined.includes(root) ? joined : root + ' ' + joined)); }
+  }
+  h1 = String(h1).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  return { h1, crumbs: [{name:'صفحه اصلی', url: HOME_URL}].concat(chain.map(x => ({name: x.name, url: x.url || ''}))), desc: '' };
+}
+function syncLandingHead(){
+  if(!document.body.classList.contains('landing-view')) return;
+  const slug = selectedCatPath.length ? selectedCatPath[selectedCatPath.length - 1] : '';
+  if(!slug){ drawLandingHead({h1: 'همه‌ی محصولات', crumbs: [{name:'صفحه اصلی', url: HOME_URL}, {name:'همه‌ی محصولات', url:''}], desc:''}); return; }
+  if(slug === window.NEXV_CAT_SLUG && window.NEXV_PAGE_HEAD){ drawLandingHead(window.NEXV_PAGE_HEAD); return; }
+  const cat = CATS.find(x => x.slug === slug);
+  if(cat) drawLandingHead(landingHeadFor(cat));
+}
+function renderLandingHead(){
+  const ph = window.NEXV_PAGE_HEAD;
+  if(!ph || SINGLE_VIEW_ID || TAG_VIEW) return;
+  document.body.classList.add('landing-view');
+  ['.hero', '#features', '#featured', '#articles'].forEach(sel => document.querySelectorAll(sel).forEach(el => el.remove()));
+  document.getElementById('recoRow')?.closest('.wrap')?.remove();
+  drawLandingHead(ph);
+}
+renderLandingHead();
+
 window.addEventListener('popstate', ()=>{
   if(SINGLE_VIEW_ID || TAG_VIEW){ location.reload(); return; }
   if(typeof CART_URL !== 'undefined' && samePath(location.pathname, CART_URL)) return;
@@ -3114,6 +3174,7 @@ window.addEventListener('popstate', ()=>{
     document.querySelectorAll('#quickChips .chip').forEach(c=>c.classList.toggle('active', c.dataset.cat === 'all'));
     render(pickHomeProducts());
     renderRecommendations();
+    syncLandingHead();
     return;
   }
   const cat = CATS.find(c => c.url && samePath(c.url, location.pathname));

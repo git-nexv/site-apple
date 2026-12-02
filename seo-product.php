@@ -125,7 +125,8 @@ function nexv_sp_cat_label($term) {
     if (!$rest) return ['label' => nexv_sp_digits($chain[$pi]), 'parts' => true, 'root' => $root, 'top' => true];
     $leaf = end($rest);
     /* برگ اگه خودش نامِ دستگاه رو داره («آیفون 13») کافیه؛ وگرنه «اپل واچ سری 9 ۴۵ میلی‌متر» */
-    $dev = mb_strpos($leaf, $root) !== false ? $leaf : trim($root . ' ' . implode(' ', $rest));
+    $joined = implode(' ', $rest);
+    $dev = mb_strpos($leaf, $root) !== false ? $leaf : (mb_strpos($joined, $root) !== false ? $joined : trim($root . ' ' . $joined));   /* «آیپد پرو ۱۳ اینچ نسل ۸»، نه «آیپد آیپد پرو …» */
     return ['label' => 'قطعات ' . nexv_sp_digits($dev), 'parts' => true, 'root' => $root];
 }
 function nexv_sp_cat_title($term) {
@@ -142,6 +143,19 @@ function nexv_sp_cat_desc($term) {
     $n = (int) $term->count;
     if ($l['parts']) return 'خرید ' . $l['label'] . ($n > 0 ? ' (' . nexv_sp_digits($n) . ' محصول)' : '') . '؛ باتری، ال سی دی، دوربین، فلت شارژ، اسپیکر، قاب و سایر قطعات با قیمتِ روز، تست‌شده، ارسالِ سریع به سراسرِ ایران و مشاوره‌ی رایگان از ' . nexv_sp_site() . '.';
     return 'خرید ' . $l['label'] . ' از فروشگاهِ ' . nexv_sp_site() . ' با قیمتِ روز، ضمانتِ اصالت، ارسالِ سریع به سراسرِ ایران و مشاوره‌ی رایگانِ قبل از خرید.';
+}
+
+/* سرتیتر و مسیرِ راهنمای صفحه‌ی دسته (هم برای مشتری در site.html، هم در HTMLِ خزنده) */
+function nexv_sp_cat_head($term) {
+    if (!$term || is_wp_error($term)) return null;
+    $crumbs = [['name' => 'صفحه اصلی', 'url' => home_url('/')]];
+    foreach (array_reverse(get_ancestors($term->term_id, 'nexv_cat')) as $aid) {
+        $t = get_term($aid, 'nexv_cat');
+        if ($t && !is_wp_error($t)) { $l = get_term_link($t); $crumbs[] = ['name' => $t->name, 'url' => is_wp_error($l) ? '' : $l]; }
+    }
+    $self = get_term_link($term);
+    $crumbs[] = ['name' => $term->name, 'url' => is_wp_error($self) ? '' : $self];
+    return ['h1' => nexv_sp_cat_label($term)['label'], 'crumbs' => $crumbs, 'desc' => nexv_sp_cat_desc($term)];
 }
 
 /* ---------- ۲) سرِ صفحه: og درست، عکس ---------- */

@@ -607,6 +607,9 @@ $inject .= "window.NEXV_BILLBOARDS = " . json_encode([
 if ($cat_seo_slug) {
     $inject .= "window.NEXV_CAT_SLUG = " . json_encode($cat_seo_slug) . ";\n";
 }
+/* صفحه‌ی دسته: سرتیتر (h1) و مسیرِ راهنمای همون دسته، تا صفحه شبیهِ یک صفحه‌ی فهرستِ واقعی باشه نه صفحه‌ی اصلی */
+$nexv_page_head = ($cat_seo_slug && empty($single_product) && function_exists('nexv_sp_cat_head')) ? nexv_sp_cat_head(get_queried_object()) : null;
+if ($nexv_page_head) $inject .= "window.NEXV_PAGE_HEAD = " . json_encode($nexv_page_head, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n";
 $inject .= "</script>";
 if ($cat_seo_desc !== '') {
     $inject .= '<meta name="description" content="' . esc_attr(wp_trim_words($cat_seo_desc, 30, '...')) . '">';
@@ -667,7 +670,15 @@ if ($is_prod) {
     $ids = get_posts(['post_type' => 'nexv_product', 'post_status' => 'publish', 'numberposts' => 200, 'fields' => 'ids',
                       'tax_query' => [['taxonomy' => 'nexv_cat', 'terms' => (int) $term->term_id, 'include_children' => true]]]);
     $kids = get_terms(['taxonomy' => 'nexv_cat', 'parent' => (int) $term->term_id, 'hide_empty' => true]);
-    $ssr = '<main id="nexvSsr"><h1>' . esc_html($term->name) . '</h1><ul>';
+    $ssr = '<main id="nexvSsr">';
+    if (!empty($nexv_page_head)) {
+        $nav = [];
+        foreach ($nexv_page_head['crumbs'] as $n => $c) $nav[] = ($n === count($nexv_page_head['crumbs']) - 1 || $c['url'] === '') ? '<span>' . esc_html($c['name']) . '</span>' : '<a href="' . esc_url($c['url']) . '">' . esc_html($c['name']) . '</a>';
+        $ssr .= '<nav aria-label="مسیر">' . implode(' › ', $nav) . '</nav><h1>' . esc_html($nexv_page_head['h1']) . '</h1>' . ($nexv_page_head['desc'] !== '' ? '<p>' . esc_html($nexv_page_head['desc']) . '</p>' : '');
+    } else {
+        $ssr .= '<h1>' . esc_html($term->name) . '</h1>';
+    }
+    $ssr .= '<ul>';
     if ($kids && !is_wp_error($kids)) foreach ($kids as $k) $ssr .= '<li><a href="' . esc_url(get_term_link($k)) . '">' . esc_html($k->name) . '</a></li>';
     foreach ($ids as $pid) $ssr .= '<li><a href="' . esc_url(get_permalink($pid)) . '">' . esc_html(get_the_title($pid)) . '</a></li>';
     $ssr .= '</ul></main>';
