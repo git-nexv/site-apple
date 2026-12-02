@@ -602,7 +602,7 @@ $inject .= "window.NEXV_BILLBOARDS = " . json_encode([
     $inject .= "window.NEXV_SINGLE_PRODUCT = " . json_encode($single_product, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . ";\n";
     /* پیوندِ «لیست قیمت قطعاتِ همین مدل» برای صفحه‌ی محصول */
     $nexvHub = function_exists('nexv_hub_link_for_title') ? nexv_hub_link_for_title((string) ($single_product['title'] ?? '')) : '';
-    if ($nexvHub) $inject .= "window.NEXV_HUB_LINK = " . json_encode(['url' => nexv_hub_url($nexvHub), 'label' => 'لیست قیمت همه‌ی قطعات ' . nexv_hub_models()[$nexvHub]['fa']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ";\n";
+    if ($nexvHub) $inject .= "window.NEXV_HUB_LINK = " . json_encode(['url' => nexv_hub_url($nexvHub), 'label' => 'لیست قیمت قطعات ' . nexv_hub_models()[$nexvHub]['fa']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ";\n";
 }
 if ($cat_seo_slug) {
     $inject .= "window.NEXV_CAT_SLUG = " . json_encode($cat_seo_slug) . ";\n";
