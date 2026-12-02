@@ -5514,7 +5514,7 @@ function renderSingleProduct(sp){
       <a href="${shopReturnUrl()}" id="pdBackToShop" class="btn btn-ghost" style="margin:0;display:inline-flex;">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M10 5l-7 7 7 7"/></svg>
       بازگشت به فروشگاه
-      </a>${window.NEXV_HUB_LINK ? `<a href="${escHtml(window.NEXV_HUB_LINK.url)}" class="btn btn-ghost" style="margin:0;display:inline-flex;">${escHtml(window.NEXV_HUB_LINK.label)}</a>` : `<a href="/parts-price/" class="btn btn-ghost" style="margin:0;display:inline-flex;">لیست قیمت قطعات اپل</a>`}
+      </a>${window.NEXV_HUB_LINK ? `<a href="${escHtml(window.NEXV_HUB_LINK.url)}" class="btn btn-ghost" style="margin:0;display:inline-flex;">${escHtml(window.NEXV_HUB_LINK.label)}</a>` : ''}
     </div>`;
   }
 

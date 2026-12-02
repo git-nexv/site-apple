@@ -64,11 +64,12 @@ function nexv_hub_fa_digits($s) { return strtr((string) $s, ['0'=>'۰','1'=>'۱'
 /* محصولاتِ یک مدل (همه‌ی زیرشاخه‌های دسته‌اش)، با کش */
 function nexv_hub_products($modelSlug) {
     $models = nexv_hub_models();
-    if (!isset($models[$modelSlug])) return [];
-    $key = 'nexv_hub_p_' . md5($modelSlug);
+    $gen = isset($models[$modelSlug]) ? null : nexv_hub_generic($modelSlug);
+    if (!isset($models[$modelSlug]) && !$gen) return [];
+    $key = 'nexv_hub_p_' . md5($modelSlug) . ($gen ? '_' . nexv_hub_gver() : '');
     $cached = get_transient($key);
     if (is_array($cached)) return $cached;
-    $term = function_exists('nexv_resolve_cat_path') ? nexv_resolve_cat_path($models[$modelSlug]['cat']) : 0;
+    $term = $gen ? (int) $gen['term'] : (function_exists('nexv_resolve_cat_path') ? nexv_resolve_cat_path($models[$modelSlug]['cat']) : 0);
     $out = [];
     if ($term) {
         $ids = get_posts(['post_type' => 'nexv_product', 'post_status' => 'publish', 'numberposts' => 300, 'fields' => 'ids',
@@ -89,7 +90,79 @@ function nexv_hub_products($modelSlug) {
     set_transient($key, $out, 6 * HOUR_IN_SECONDS);
     return $out;
 }
-function nexv_hub_flush() { foreach (array_keys(nexv_hub_models()) as $s) delete_transient('nexv_hub_p_' . md5($s)); delete_transient('nexv_hub_sitemap_v1'); }
+function nexv_hub_flush() { foreach (array_keys(nexv_hub_models()) as $s) delete_transient('nexv_hub_p_' . md5($s)); delete_transient('nexv_hub_sitemap_v1'); update_option('nexv_hub_gver', nexv_hub_gver() + 1, false); }
+function nexv_hub_gver() { return (int) get_option('nexv_hub_gver', 1); }
+
+/* =========================================================================
+ * «لیست قیمت قطعات» برای همه‌ی مدل‌ها (آیپد، اپل واچ، آیفون‌های قدیمی/جدید)، نه فقط ۲۳ مدلِ بالا:
+ * مدل = عمیق‌ترین دسته‌ی محصول؛ نشانیِ صفحه = پرتکرارترین «دستگاه» در اسلاگِ محصولاتِ همون دسته
+ * (مثلاً /parts-price/ipad-air-5th-gen/). همه‌ی محصولاتِ اون دسته با قیمت لیست می‌شن.
+ * ========================================================================= */
+function nexv_hub_dev_map() {
+    $key = 'nexv_hub_devmap_' . nexv_hub_gver();
+    $c = get_transient($key);
+    if (is_array($c)) return $c;
+    global $wpdb;
+    $rows = $wpdb->get_results("SELECT p.post_name AS slug, tt.term_id AS term FROM {$wpdb->posts} p
+        JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID
+        JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'nexv_cat'
+        WHERE p.post_type = 'nexv_product' AND p.post_status = 'publish'");
+    $depth = []; $deep = [];
+    foreach ((array) $rows as $r) {
+        $t = (int) $r->term;
+        if (!isset($depth[$t])) $depth[$t] = count(get_ancestors($t, 'nexv_cat'));
+        if (!isset($deep[$r->slug]) || $depth[$t] > $depth[$deep[$r->slug]]) $deep[$r->slug] = $t;
+    }
+    $suf = function_exists('nexv_kx_suffixes') ? nexv_kx_suffixes() : [];
+    $count = [];
+    foreach ($deep as $slug => $t) {
+        foreach ($suf as $s) {
+            if (strlen($slug) > strlen($s) + 1 && substr($slug, -strlen($s) - 1) === '-' . $s) {
+                $dev = substr($slug, 0, -strlen($s) - 1);
+                if (preg_match('/^(iphone|ipad|apple-watch)[a-z0-9\-]*$/', $dev)) $count[$t][$dev] = ($count[$t][$dev] ?? 0) + 1;
+                break;
+            }
+        }
+    }
+    $bycat = []; $bydev = [];
+    foreach ($count as $t => $devs) {
+        arsort($devs);
+        $dev = (string) array_key_first($devs);
+        if (isset($bydev[$dev])) continue;   /* یک نشانی = یک دسته */
+        $bycat[$t] = $dev; $bydev[$dev] = $t;
+    }
+    $out = ['bycat' => $bycat, 'bydev' => $bydev];
+    set_transient($key, $out, 12 * HOUR_IN_SECONDS);
+    return $out;
+}
+/* مدلِ عمومی (بیرون از nexv_hub_models): ['fa','en','term','generic'] یا null */
+function nexv_hub_generic($dev) {
+    static $memo = [];
+    if (array_key_exists($dev, $memo)) return $memo[$dev];
+    $map = nexv_hub_dev_map();
+    if (isset(nexv_hub_models()[$dev]) || !isset($map['bydev'][$dev])) return $memo[$dev] = null;
+    $term = get_term((int) $map['bydev'][$dev], 'nexv_cat');
+    if (!$term || is_wp_error($term)) return $memo[$dev] = null;
+    $fa = function_exists('nexv_sp_cat_label') ? nexv_sp_cat_label($term)['label'] : $term->name;
+    $fa = nexv_hub_fa_digits(preg_replace('/^قطعات\s+/u', '', $fa));
+    $en = ucwords(str_replace(['-', 'iphone', 'ipad'], [' ', 'iPhone', 'iPad'], $dev));
+    $en = preg_replace(['/\bIphone\b/', '/\bIpad\b/', '/(\d+)mm\b/i', '/\b(\d+)(st|nd|rd|th) Gen\b/'], ['iPhone', 'iPad', '$1mm', '$1$2 Gen'], $en);
+    return $memo[$dev] = ['fa' => $fa, 'en' => $en, 'term' => (int) $term->term_id, 'parent' => (int) $term->parent, 'generic' => true];
+}
+/* نشانیِ «لیست قیمت» برای یک محصول: [مدل، نامِ فارسی] یا null */
+function nexv_hub_for_product($pid, $title = '') {
+    $cats = get_the_terms((int) $pid, 'nexv_cat');
+    if ($cats && !is_wp_error($cats)) {
+        $best = null; $d = -1;
+        foreach ($cats as $c) { $k = count(get_ancestors($c->term_id, 'nexv_cat')); if ($k > $d) { $d = $k; $best = $c; } }
+        $map = nexv_hub_dev_map();
+        $dev = $best ? ($map['bycat'][(int) $best->term_id] ?? '') : '';
+        if ($dev !== '' && isset(nexv_hub_models()[$dev]) && nexv_hub_products($dev)) return [$dev, nexv_hub_models()[$dev]['fa']];
+        if ($dev !== '' && ($g = nexv_hub_generic($dev))) return [$dev, $g['fa']];
+    }
+    $st = nexv_hub_link_for_title((string) $title);
+    return $st !== '' ? [$st, nexv_hub_models()[$st]['fa']] : null;
+}
 add_action('save_post_nexv_product', 'nexv_hub_flush');
 
 function nexv_hub_filter_part($items, $partSlug) {
@@ -184,6 +257,8 @@ add_action('template_redirect', function () {
     if ($model === '') return;
     $part = sanitize_title((string) get_query_var('nexv_hub_part'));
     $models = nexv_hub_models(); $parts = nexv_hub_parts();
+    $gen = isset($models[$model]) ? null : nexv_hub_generic($model);
+    if ($gen && $part === '') $models[$model] = $gen;   /* مدل‌های عمومی فقط صفحه‌ی «همه‌ی قطعات» دارن */
     $items = isset($models[$model]) ? nexv_hub_products($model) : [];
     if ($part !== '') $items = isset($parts[$part]) ? nexv_hub_filter_part($items, $part) : [];
     if (!isset($models[$model]) || !$items) {
@@ -195,7 +270,7 @@ add_action('template_redirect', function () {
         $h1 = 'لیست قیمت قطعات ' . $m['fa'];
         $title = $h1 . ' | قیمت روز ' . get_bloginfo('name');
         $desc = 'لیست قیمت به‌روزِ همه‌ی قطعات ' . $m['fa'] . ' (' . $m['en'] . '): ال سی دی، باتری، دوربین، برد، شیشه پشت، فلت شارژ و قاب؛ اورجینال با گارانتی و ارسال به سراسر ایران.';
-        $intro = $m['fa'] . ' (' . $m['en'] . ') سالِ ' . nexv_hub_fa_digits($m['year']) . ' معرفی شد؛ صفحه‌نمایشِ ' . $m['display'] . '، پردازنده‌ی ' . $m['chip'] . ' و باتریِ حدود ' . nexv_hub_fa_digits(number_format($m['battery'])) . ' میلی‌آمپرساعت' . ($m['extra'] ? '، ' . $m['extra'] : '') . '. در این صفحه قیمتِ همه‌ی قطعاتِ این مدل رو یکجا می‌بینید؛ برای دیدنِ جزئیات، رنگ‌بندی و ثبتِ سفارش روی هر قطعه بزنید.';
+        $intro = !empty($m['generic']) ? 'در این صفحه قیمتِ همه‌ی قطعات ' . $m['fa'] . ' (' . $m['en'] . ') رو یکجا می‌بینید؛ برای دیدنِ جزئیات، گزینه‌ها و ثبتِ سفارش روی هر قطعه بزنید. اگه قطعه‌ای قیمت نداشت، برای استعلام تماس بگیرید.' : $m['fa'] . ' (' . $m['en'] . ') سالِ ' . nexv_hub_fa_digits($m['year']) . ' معرفی شد؛ صفحه‌نمایشِ ' . $m['display'] . '، پردازنده‌ی ' . $m['chip'] . ' و باتریِ حدود ' . nexv_hub_fa_digits(number_format($m['battery'])) . ' میلی‌آمپرساعت' . ($m['extra'] ? '، ' . $m['extra'] : '') . '. در این صفحه قیمتِ همه‌ی قطعاتِ این مدل رو یکجا می‌بینید؛ برای دیدنِ جزئیات، رنگ‌بندی و ثبتِ سفارش روی هر قطعه بزنید.';
         $faq = [
             ['قیمت قطعات ' . $m['fa'] . ' به‌روز است؟', 'بله؛ قیمت‌ها بر اساسِ نرخِ روز به‌روزرسانی می‌شن و تاریخِ آخرین به‌روزرسانیِ هر قطعه در صفحه‌ی همون محصول نوشته شده. برای قطعه‌هایی که قیمت ندارن تماس بگیرید.'],
             ['قطعات ' . $m['fa'] . ' گارانتی دارد؟', 'برای قطعاتِ این مدل گارانتیِ تعویض در نظر گرفته شده و هر قطعه قبل از ارسال از نظرِ سلامت و عملکرد بررسی می‌شه.'],
@@ -226,11 +301,19 @@ add_action('template_redirect', function () {
     /* پیوندهای داخلی: نوع‌قطعه‌های همین مدل + همین قطعه در مدل‌های هم‌سری */
     $all = nexv_hub_products($model);
     $partLinks = [];
-    foreach ($parts as $ps => $pp) if ($ps !== $part && nexv_hub_filter_part($all, $ps)) $partLinks[] = ['قیمت ' . $pp['fa'] . ' ' . $m['fa'], nexv_hub_url($model, $ps)];
+    if (empty($m['generic'])) foreach ($parts as $ps => $pp) if ($ps !== $part && nexv_hub_filter_part($all, $ps)) $partLinks[] = ['قیمت ' . $pp['fa'] . ' ' . $m['fa'], nexv_hub_url($model, $ps)];
     $series = preg_replace('/^iphone-(\d+).*$/', '$1', $model);
     $sibLinks = [];
+    if (!empty($m['generic'])) {
+        /* مدل‌های هم‌خانواده (همون دسته‌ی والد) */
+        foreach (nexv_hub_dev_map()['bydev'] as $ms => $t) {
+            if ($ms === $model || count($sibLinks) >= 24) continue;
+            $g = isset($models[$ms]) && empty($models[$ms]['generic']) ? null : nexv_hub_generic($ms);
+            if ($g && $g['parent'] === $m['parent']) $sibLinks[] = ['قیمت قطعات ' . $g['fa'], nexv_hub_url($ms)];
+        }
+    } else
     foreach ($models as $ms => $mm) {
-        if ($ms === $model || strpos($ms, 'iphone-' . $series) !== 0) continue;
+        if ($ms === $model || !empty($mm['generic']) || strpos($ms, 'iphone-' . $series) !== 0) continue;
         $sibLinks[] = [($part !== '' ? 'قیمت ' . $parts[$part]['fa'] . ' ' : 'قیمت قطعات ') . $mm['fa'], nexv_hub_url($ms, $part)];
     }
     $wa = preg_replace('/[^0-9]/', '', (string) get_theme_mod('nexv_contact_whatsapp', defined('NEXV_OWNER_PHONE') ? NEXV_OWNER_PHONE : ''));
@@ -333,6 +416,13 @@ function nexv_hub_sitemap_rows() {
             $l = 0; foreach ($sub as $it) $l = max($l, $it['updated']);
             $rows[] = [nexv_hub_url($ms, $ps), $l];
         }
+    }
+    foreach (array_keys(nexv_hub_dev_map()['bydev']) as $ms) {
+        if (isset(nexv_hub_models()[$ms]) || !nexv_hub_generic($ms)) continue;
+        $items = nexv_hub_products($ms);
+        if (!$items) continue;
+        $last = 0; foreach ($items as $it) $last = max($last, $it['updated']);
+        $rows[] = [nexv_hub_url($ms), $last];
     }
     set_transient('nexv_hub_sitemap_v1', $rows, 12 * HOUR_IN_SECONDS);
     return $rows;
