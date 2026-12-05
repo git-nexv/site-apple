@@ -163,8 +163,24 @@ if (function_exists('is_post_type_archive') && is_post_type_archive('nexv_articl
                 </a>
                 <?php endforeach; ?>
             </div>
-            <?php if ($nx_pages > 1): ?><nav style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:22px">
-                <?php for ($i = 1; $i <= $nx_pages; $i++): ?><a href="<?php echo esc_url($i > 1 ? add_query_arg('pg', $i, home_url('/blog/')) : home_url('/blog/')); ?>" style="min-width:34px;text-align:center;padding:6px 10px;border-radius:10px;text-decoration:none;<?php echo $i === $nx_pg ? 'background:#6a4dff;color:#fff' : 'background:#fff;color:#201f2b'; ?>"><?php echo esc_html(nexv_hub_fa_digits($i)); ?></a><?php endfor; ?>
+            <?php if ($nx_pages > 1): ?><nav style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;margin:26px 0 110px">
+                <?php
+                /* صفحه‌بندیِ جمع‌وجور: قبلی، ۱، … دوروبرِ صفحه‌ی فعلی …، آخری، بعدی */
+                $pgUrl = function ($n) { return esc_url($n > 1 ? add_query_arg('pg', $n, home_url('/blog/')) : home_url('/blog/')); };
+                $pgShow = array_unique(array_filter([1, $nx_pg - 1, $nx_pg, $nx_pg + 1, $nx_pages], function ($n) use ($nx_pages) { return $n >= 1 && $n <= $nx_pages; }));
+                sort($pgShow);
+                $pgBtn = 'box-sizing:border-box;min-width:36px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;border-radius:12px;text-decoration:none;font-weight:600;font-size:14px;';
+                if ($nx_pg > 1) echo '<a class="pg-b" href="' . $pgUrl($nx_pg - 1) . '" style="' . $pgBtn . '" aria-label="صفحه‌ی قبل">›</a>';
+                $pgPrev = 0;
+                foreach ($pgShow as $n) {
+                    if ($pgPrev && $n - $pgPrev > 1) echo '<span style="padding:0 2px;opacity:.55">…</span>';
+                    echo $n === $nx_pg
+                        ? '<span aria-current="page" style="' . $pgBtn . 'background:#6a4dff;color:#fff">' . esc_html(nexv_hub_fa_digits($n)) . '</span>'
+                        : '<a class="pg-b" href="' . $pgUrl($n) . '" style="' . $pgBtn . '">' . esc_html(nexv_hub_fa_digits($n)) . '</a>';
+                    $pgPrev = $n;
+                }
+                if ($nx_pg < $nx_pages) echo '<a class="pg-b" href="' . $pgUrl($nx_pg + 1) . '" style="' . $pgBtn . '" aria-label="صفحه‌ی بعد">‹</a>';
+                ?><style>.pg-b{background:#fff;color:#201f2b;border:1px solid rgba(0,0,0,.06)}html[data-theme="dark"] .pg-b{background:#17161f;color:#eee;border-color:rgba(255,255,255,.08)}</style>
             </nav><?php endif; ?>
         </div>
         <?php echo nexv_static_dock_html(); ?>
