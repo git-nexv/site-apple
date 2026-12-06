@@ -437,6 +437,8 @@ body.landing-view .section-sub{font-size:13.5px;}
   display:flex; flex-direction:column; text-decoration:none; color:inherit; cursor:pointer; transition:transform .3s ease, box-shadow .3s ease;
 }
 .article-card:hover{transform:translateY(-5px); box-shadow:0 14px 30px rgba(0,0,0,.12);}
+.article-card{position:relative;}
+.art-new{display:inline-block; vertical-align:2px; margin-inline-end:6px; background:var(--accent); color:#fff; font:800 10px/1 system-ui,sans-serif; letter-spacing:.6px; padding:4px 8px; border-radius:999px; box-shadow:0 3px 10px rgba(0,0,0,.15);}
 .article-card .article-img{width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--accent-soft);}
 .article-card .article-body{padding:14px 16px 18px;}
 .article-card h3{font-size:14.5px; margin-bottom:8px; line-height:1.6;}
@@ -3339,12 +3341,17 @@ fetchJsonRetry(window.NEXV_API_URL + '?action=categories', 3).then(data => {
    صدا زده می‌شه و اگه تعریفِ ARTICLES اینجا می‌موند، خطای
    «Cannot access 'ARTICLES' before initialization» می‌داد و کلِ رندرِ
    محصول متوقف و صفحه سفید می‌شد. */
+/* مقاله‌ی تازه (تا ۴۸ ساعت بعد از انتشار) لیبلِ NEW می‌گیره؛ با ساعتِ خودِ مرورگر حساب می‌شه تا کشِ لیست مهم نباشه */
+function articleIsNew(a){
+  const t = a && a.ts ? a.ts * 1000 : (a && a.date ? Date.parse(a.date + 'T00:00:00+03:30') : 0);
+  return !!t && Date.now() - t >= -3600e3 && Date.now() - t < 48 * 3600e3;
+}
 function articleCardHtml(a){
   return `
     <a class="article-card" href="${a.url || '#'}">
       ${a.image ? `<img class="article-img" src="${a.image}" alt="${a.title}" loading="lazy">` : ''}
       <div class="article-body">
-        <h3>${a.title}</h3>
+        <h3>${articleIsNew(a) ? '<span class="art-new">NEW</span>' : ''}${a.title}</h3>
         <p>${a.excerpt || ''}</p>
       </div>
     </a>

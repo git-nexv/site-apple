@@ -130,6 +130,7 @@ if (function_exists('is_post_type_archive') && is_post_type_archive('nexv_articl
             .blog-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
             @media (max-width:760px){ .blog-grid{grid-template-columns:1fr;} }
             .blog-card{display:block; background:#fff; border-radius:16px; overflow:hidden; text-decoration:none; color:inherit; box-shadow:0 12px 26px rgba(0,0,0,.06);}
+            .blog-card{position:relative;} .art-new{display:inline-block; vertical-align:2px; margin-inline-end:6px; background:#6a4dff; color:#fff; font:800 10px/1 system-ui,sans-serif; letter-spacing:.6px; padding:4px 8px; border-radius:999px;}
             .blog-card img{width:100%; aspect-ratio:16/9; object-fit:cover;}
             .blog-card .b{padding:14px 16px 18px;}
             .blog-card h3{font-size:14.5px; line-height:1.6; margin-bottom:6px;}
@@ -157,7 +158,7 @@ if (function_exists('is_post_type_archive') && is_post_type_archive('nexv_articl
                 <a class="blog-card" href="<?php echo esc_url(get_permalink($a)); ?>">
                     <?php if ($img): ?><img src="<?php echo esc_url($img); ?>" alt="<?php echo esc_attr(get_the_title($a)); ?>"><?php endif; ?>
                     <div class="b">
-                        <h3><?php echo esc_html(function_exists('nexv_art_display_title') ? nexv_art_display_title(get_the_title($a)) : get_the_title($a)); ?></h3>
+                        <h3><?php if (time() - (int) get_post_time('U', true, $a) < 48 * HOUR_IN_SECONDS): ?><span class="art-new">NEW</span><?php endif; ?><?php echo esc_html(function_exists('nexv_art_display_title') ? nexv_art_display_title(get_the_title($a)) : get_the_title($a)); ?></h3>
                         <p><?php echo esc_html($excerpt); ?></p>
                     </div>
                 </a>
