@@ -106,7 +106,7 @@ function nexv_img_seed_batch($file, $pos, $n = 8) {
     $set = 0;
     foreach ($slugs as $slug) {
         $url = (string) $map[$slug];
-        if (!preg_match('/^[a-z0-9\-]+$/', (string) $slug) || !preg_match('#^https://apple-service\.ir/[^\s"]+\.(jpe?g|png|webp)$#i', $url)) continue;
+        if (!preg_match('/^[a-z0-9\-]+$/', (string) $slug) || !preg_match('#^https://(apple-service\.ir/[^\s"]+|(tikotech|gpgsm|iraniparts)\.ir/wp-content/uploads/[A-Za-z0-9_\-./]+)\.(jpe?g|png|webp)$#i', $url)) continue;
         $pid = (int) $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'nexv_product' AND post_status = 'publish' AND post_name = %s LIMIT 1", $slug));
         if (!$pid || get_post_thumbnail_id($pid) || trim((string) get_post_meta($pid, '_nexv_gallery', true)) !== '') continue;   /* عکسِ مالک */
         $att = media_sideload_image($url, $pid, trim(explode('|', get_the_title($pid))[0]), 'id');
