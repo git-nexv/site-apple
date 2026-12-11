@@ -2574,8 +2574,14 @@ let ARTICLES = [];
    تزریقی اجرا نشه. برای متنِ عادی هیچ تغییرِ ظاهری‌ای ایجاد نمی‌کنه. */
 /* برچسب‌های محصول (یک یا چند تا). روی کارت حداکثر ۲ تا نشون داده می‌شه تا شلوغ نشه؛
    در صفحه‌ی محصول همه‌شون. */
+/* محصولِ تازه (تا ۲۴ ساعت بعد از انتشار) لیبلِ NEW می‌گیره؛ با ساعتِ مرورگر، پس کشِ لیست مهم نیست */
+function productIsNew(p){
+  const t = p && p.ts ? p.ts * 1000 : 0;
+  return !!t && Date.now() - t >= -3600e3 && Date.now() - t < 24 * 3600e3;
+}
 function badgesHtml(p, full){
-  const list = (Array.isArray(p.badges) && p.badges.length) ? p.badges : (p.badge ? [p.badge] : []);
+  const base = (Array.isArray(p.badges) && p.badges.length) ? p.badges : (p.badge ? [p.badge] : []);
+  const list = productIsNew(p) ? ['NEW'].concat(base.filter(b => b !== 'NEW')) : base;
   if(!list.length) return '';
   const shown = full ? list : list.slice(0, 2);
   const chips = shown.map(b => `<span class="card-badge">${escHtml(b)}</span>`).join('');
@@ -3813,7 +3819,20 @@ function variantPriceLookup(map, key){
   if(Number(map[key]) > 0) return Number(map[key]);
   const n = normVariantKey(key);
   for(const k in map){ if(normVariantKey(k) === n && Number(map[k]) > 0) return Number(map[k]); }
-  return 0;
+  /* «*» در یک جایگاهِ کلید = هر مقداری (مثلاً قیمتِ گوشی فقط به حافظه بستگی داره) */
+  const want = n.split('|~|'); let best = 0, bestScore = -1;
+  for(const k in map){
+    if(String(k).indexOf('*') < 0 || !(Number(map[k]) > 0)) continue;
+    const have = normVariantKey(k).split('|~|'); let ok = true, score = 0;
+    for(let i = 0; i < Math.max(have.length, want.length); i++){
+      const h = have[i] || '', w = want[i] || '';
+      if(h === '*') continue;
+      if(h !== w){ ok = false; break; }
+      score++;
+    }
+    if(ok && score > bestScore){ best = Number(map[k]); bestScore = score; }
+  }
+  return best;
 }
 function variantPriceKey(color, storage, extraVariants){
   return [color || '', storage || '', ...(extraVariants||[]).map(v=>v && v.value ? v.value : '')]

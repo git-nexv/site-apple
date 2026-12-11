@@ -548,6 +548,7 @@ if (function_exists('is_singular') && is_singular('nexv_product')) {
             'spec'  => $spec ? $spec : '',
             'price' => $price,
             'priceUpdated' => $priceUpdated,
+            'ts'           => (int) get_post_time('U', true, $pid),
             'variantPrices' => function_exists('nexv_variant_prices') ? nexv_variant_prices($pid) : [],
             'color' => $color ? $color : '#6a4dff',
             'ic'    => $ic ? $ic : 'disc',

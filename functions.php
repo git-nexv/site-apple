@@ -2198,6 +2198,25 @@ function nexv_norm_variant_key($k) {
     return implode('|~|', $parts);
 }
 
+/* کلیدِ قیمت با «*» در یک جایگاه یعنی «هر مقداری» (مثلاً گوشی که قیمتش فقط به حافظه بستگی داره:
+   «*|~|256 گیگابایت|~|*|~|*»)؛ اول همیشه تطبیقِ دقیق امتحان می‌شه. */
+function nexv_variant_wild_price($map, $key) {
+    $want = explode('|~|', nexv_norm_variant_key($key));
+    $best = 0; $bestScore = -1;
+    foreach ((array) $map as $k => $v) {
+        if (strpos((string) $k, '*') === false || (int) $v <= 0) continue;
+        $have = explode('|~|', nexv_norm_variant_key($k));
+        $n = max(count($have), count($want)); $ok = true; $score = 0;
+        for ($i = 0; $i < $n; $i++) {
+            $h = $have[$i] ?? ''; $w = $want[$i] ?? '';
+            if ($h === '*') continue;
+            if ($h !== $w) { $ok = false; break; }
+            $score++;
+        }
+        if ($ok && $score > $bestScore) { $best = (int) $v; $bestScore = $score; }
+    }
+    return $best;
+}
 function nexv_variant_prices($post_id) {
     $raw = get_post_meta($post_id, '_nexv_variant_prices', true);
     if (!$raw) return [];
@@ -2218,6 +2237,7 @@ function nexv_price_for_variant($post_id, $values) {
     if (isset($map[$key])) return (int) $map[$key];
     $n = nexv_norm_variant_key($key);
     foreach ($map as $k => $v) { if (nexv_norm_variant_key($k) === $n) return (int) $v; }
+    if ($w = nexv_variant_wild_price($map, $key)) return $w;
     return (int) get_post_meta($post_id, '_nexv_price', true);
 }
 
@@ -4283,6 +4303,7 @@ if (file_exists(get_template_directory() . '/seo-knowledge.php')) require_once g
 if (file_exists(get_template_directory() . '/seo-product.php')) require_once get_template_directory() . '/seo-product.php';
 /* قیمتِ بازار برای محصولاتِ بدونِ قیمت (seed/prices-*.json، یک‌بار) */
 if (file_exists(get_template_directory() . '/price-seed.php')) require_once get_template_directory() . '/price-seed.php';
+if (file_exists(get_template_directory() . '/catalog-seed.php')) require_once get_template_directory() . '/catalog-seed.php';
 if (file_exists(get_template_directory() . '/articles-engine.php')) require_once get_template_directory() . '/articles-engine.php';
 function nexv_b64u($bin) { return rtrim(strtr(base64_encode($bin), '+/', '-_'), '='); }
 function nexv_vapid() {

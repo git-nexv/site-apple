@@ -1,0 +1,196 @@
+<?php
+/* =========================================================================
+ * کاتالوگِ کاملِ apple-service.ir (سایتِ دومِ مالک) — آذر ۱۴۰۵، به خواستِ مالک
+ * seed/catalog-*.json = فهرستی از محصول‌ها:
+ *   slug, title («فارسی | English»), cats ([[نام، اسلاگ], ...] از ریشه تا برگ), short, desc (HTML),
+ *   price, groups ([{label, options}]), vprices ({«رنگ|~|حجم|~|گروه۱…»: قیمت}), colors[], storages[], badges, images (آدرس‌ها؛ اولی عکسِ اصلی),
+ *   seo {t, d, k}, src (صفحه‌ی منبع)
+ * محصولِ جدید ساخته می‌شه؛ اگه همین اسلاگ از قبل باشه (mode=merge)، فقط جاهای خالی پر می‌شه:
+ * عکس اگه نداشت، قیمت اگه نداشت یا هنوز قیمتِ seed بود، متغیرِ کیفیت اگه متغیری نداشت، و لیبل‌ها.
+ * عنوان، نشانی، متن و قیمتِ مالک هیچ‌وقت عوض نمی‌شن.
+ * دسته‌دسته (۱۲ تا) در shutdown بعد از جواب‌دادنِ بازدیدها؛ جایگاه: nexv_cat_seed_pos، تموم‌شده‌ها: nexv_cat_seed_done.
+ * نشانه روی محصول: _nexv_cat_src = نامِ فایل.
+ * ========================================================================= */
+if (!defined('ABSPATH')) exit;
+
+function nexv_cat_seed_files() { return (array) glob(get_template_directory() . '/seed/catalog-*.json'); }
+
+/* دسته‌ی مسیر رو پیدا کن یا بساز (اول با اسلاگ، بعد با نام زیرِ همون والد) */
+function nexv_cat_seed_term($path) {
+    $parent = 0; $tid = 0;
+    foreach ((array) $path as $lvl) {
+        $name = trim((string) ($lvl[0] ?? '')); $slug = sanitize_title((string) ($lvl[1] ?? ''));
+        if ($name === '') return $tid;
+        $t = $slug !== '' ? get_term_by('slug', $slug, 'nexv_cat') : false;
+        if (!$t) {
+            foreach ((array) get_terms(['taxonomy' => 'nexv_cat', 'parent' => $parent, 'hide_empty' => false]) as $c) {
+                if (!is_wp_error($c) && trim($c->name) === $name) { $t = $c; break; }
+            }
+        }
+        if (!$t) {
+            $r = wp_insert_term($name, 'nexv_cat', ['parent' => $parent, 'slug' => $slug ?: null]);
+            if (is_wp_error($r)) {
+                $ex = $r->get_error_data('term_exists');
+                if (!$ex) return $tid;
+                $tid = (int) $ex;
+            } else $tid = (int) $r['term_id'];
+        } else $tid = (int) $t->term_id;
+        $parent = $tid;
+    }
+    return $tid;
+}
+
+/* عکسِ اصلی دانلود و پیوستِ محصول می‌شه؛ بقیه‌ی گالری آدرسِ مستقیم (سایتِ خودِ مالک) */
+function nexv_cat_seed_images($pid, $imgs, $alt) {
+    $imgs = array_values(array_filter((array) $imgs, function ($u) {
+        return is_string($u) && preg_match('#^https://apple-service\.ir/\d+-large_default/[A-Za-z0-9_\-]+\.(jpe?g|png|webp)$#i', $u);
+    }));
+    if (!$imgs) return false;
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    $att = media_sideload_image($imgs[0], $pid, $alt, 'id');
+    if (is_wp_error($att) || !$att) return false;
+    set_post_thumbnail($pid, $att);
+    update_post_meta((int) $att, '_wp_attachment_image_alt', $alt);
+    $gal = [(string) (int) $att];
+    foreach (array_slice($imgs, 1, 5) as $u) $gal[] = rawurlencode($u);
+    update_post_meta($pid, '_nexv_gallery', implode(',', $gal));
+    return true;
+}
+
+/* مقاله (type=article): slug، title، excerpt، content، kw، faq [[پرسش، پاسخ]]، rel (اسلاگِ محصول‌ها)، models */
+function nexv_cat_seed_article($it, $file) {
+    global $wpdb;
+    $slug = sanitize_title((string) ($it['slug'] ?? '')); $title = sanitize_text_field((string) ($it['title'] ?? ''));
+    if ($slug === '' || $title === '' || !preg_match('/^[a-z0-9\-]+$/', $slug)) return 0;
+    if ($wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'nexv_article' AND post_name = %s LIMIT 1", $slug))) return 0;
+    $id = wp_insert_post(['post_type' => 'nexv_article', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $title,
+        'post_excerpt' => sanitize_textarea_field((string) ($it['excerpt'] ?? '')), 'post_content' => wp_kses_post((string) ($it['content'] ?? ''))]);
+    if (is_wp_error($id) || !$id) return 0;
+    if (get_post_field('post_name', $id) !== $slug) { wp_delete_post($id, true); return 0; }
+    $ids = [];
+    foreach ((array) ($it['rel'] ?? []) as $ps) {
+        $pid = (int) $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'nexv_product' AND post_status = 'publish' AND post_name = %s LIMIT 1", sanitize_title($ps)));
+        if ($pid) $ids[] = $pid;
+    }
+    update_post_meta($id, '_nexv_rel', wp_json_encode(['models' => array_values((array) ($it['models'] ?? [])), 'parts' => [], 'ids' => $ids]));
+    if (!empty($it['faq'])) update_post_meta($id, '_nexv_faq', wp_slash(wp_json_encode($it['faq'], JSON_UNESCAPED_UNICODE)));
+    update_post_meta($id, 'rank_math_title', $title . ' %sep% %sitename%');
+    update_post_meta($id, 'rank_math_description', mb_substr(wp_strip_all_tags((string) ($it['excerpt'] ?? '')), 0, 158));
+    if (!empty($it['kw'])) update_post_meta($id, 'rank_math_focus_keyword', sanitize_text_field($it['kw']));
+    update_post_meta($id, '_nexv_cat_src', basename($file));
+    if (function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['articles']);
+    return 1;
+}
+
+function nexv_cat_seed_one($it, $file) {
+    global $wpdb;
+    if (($it['type'] ?? '') === 'article') return nexv_cat_seed_article($it, $file);
+    $slug = sanitize_title((string) ($it['slug'] ?? ''));
+    $title = sanitize_text_field((string) ($it['title'] ?? ''));
+    if ($slug === '' || $title === '' || !preg_match('/^[a-z0-9\-]+$/', $slug)) return 0;
+    $ts = defined('NEXV_PRICE_SEED_DATE') ? strtotime(NEXV_PRICE_SEED_DATE . ' 12:00:00') : time();
+    $alt = trim(explode('|', $title)[0]);
+    $pid = (int) $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'nexv_product' AND post_name = %s AND post_status IN ('publish','draft','pending','private','future') LIMIT 1", $slug));
+    $groups = array_values(array_filter((array) ($it['groups'] ?? []), function ($g) { return !empty($g['label']) && !empty($g['options']); }));
+    $vprices = array_filter(array_map('intval', (array) ($it['vprices'] ?? [])), function ($v) { return $v >= 10000; });
+    $price = (int) ($it['price'] ?? 0);
+    $badges = array_values(array_filter(array_map('trim', (array) ($it['badges'] ?? [])), 'strlen'));
+
+    if (!$pid) {
+        /* ---------- محصولِ جدید ---------- */
+        $tid = nexv_cat_seed_term($it['cats'] ?? []);
+        if (!$tid) return 0;
+        $pid = wp_insert_post(['post_type' => 'nexv_product', 'post_status' => 'publish', 'post_title' => $title,
+            'post_name' => $slug, 'post_content' => wp_kses_post((string) ($it['desc'] ?? ''))]);
+        if (is_wp_error($pid) || !$pid) return 0;
+        $pid = (int) $pid;
+        if (get_post_field('post_name', $pid) !== $slug) { wp_delete_post($pid, true); return 0; }   /* نشانیِ -2 نساز */
+        wp_set_object_terms($pid, [$tid], 'nexv_cat');
+        update_post_meta($pid, '_nexv_short_desc', sanitize_textarea_field((string) ($it['short'] ?? '')));
+        if (!empty($it['spec'])) update_post_meta($pid, '_nexv_spec', sanitize_text_field($it['spec']));
+        if (!empty($it['colors'])) update_post_meta($pid, '_nexv_colors', sanitize_text_field(implode(',', (array) $it['colors'])));   /* با «,» */
+        if (!empty($it['storages'])) update_post_meta($pid, '_nexv_storages', sanitize_text_field(implode(',', (array) $it['storages'])));
+        if ($groups) update_post_meta($pid, '_nexv_variant_groups', wp_json_encode($groups, JSON_UNESCAPED_UNICODE));
+        if ($vprices) update_post_meta($pid, '_nexv_variant_prices', wp_json_encode($vprices, JSON_UNESCAPED_UNICODE));
+        if ($badges) update_post_meta($pid, '_nexv_badge', implode('|', $badges));
+        if ($price > 0 || $vprices) {
+            /* base0: قیمتِ پایه صفر می‌مونه تا ترکیبِ بی‌قیمت «تماس بگیرید» نشون بده (نه قیمتِ یک ترکیبِ دیگه) */
+            update_post_meta($pid, '_nexv_price', $price > 0 ? $price : (!empty($it['base0']) ? 0 : min($vprices)));
+            update_post_meta($pid, '_nexv_price_updated', $ts);
+            update_post_meta($pid, '_nexv_price_src', basename($file));
+        } else update_post_meta($pid, '_nexv_price', 0);
+        $seo = (array) ($it['seo'] ?? []);
+        if (!empty($seo['t'])) update_post_meta($pid, 'rank_math_title', sanitize_text_field($seo['t']));
+        if (!empty($seo['d'])) update_post_meta($pid, 'rank_math_description', sanitize_text_field($seo['d']));
+        if (!empty($seo['k'])) update_post_meta($pid, 'rank_math_focus_keyword', sanitize_text_field($seo['k']));
+        update_post_meta($pid, '_nexv_cat_src', basename($file));
+        nexv_cat_seed_images($pid, $it['images'] ?? [], $alt);
+        return 1;
+    }
+
+    /* ---------- محصولِ موجود: فقط جاهای خالی ---------- */
+    $changed = 0;
+    if (!get_post_thumbnail_id($pid) && trim((string) get_post_meta($pid, '_nexv_gallery', true)) === '') {
+        if (nexv_cat_seed_images($pid, $it['images'] ?? [], $alt)) { update_post_meta($pid, '_nexv_img_src', basename($file)); $changed = 1; }
+    }
+    $ownerVar = function_exists('nexv_variant_prices') && nexv_variant_prices($pid);
+    $curPrice = (int) get_post_meta($pid, '_nexv_price', true);
+    $seeded = $curPrice <= 0 || abs((int) get_post_meta($pid, '_nexv_price_updated', true) - $ts) < 2 * DAY_IN_SECONDS;
+    $hasGroups = trim((string) get_post_meta($pid, '_nexv_variant_groups', true)) !== '' && get_post_meta($pid, '_nexv_variant_groups', true) !== '[]';
+    if ($groups && $vprices && !$ownerVar && !$hasGroups && $seeded) {
+        update_post_meta($pid, '_nexv_variant_groups', wp_json_encode($groups, JSON_UNESCAPED_UNICODE));
+        update_post_meta($pid, '_nexv_variant_prices', wp_json_encode($vprices, JSON_UNESCAPED_UNICODE));
+        update_post_meta($pid, '_nexv_price', min($vprices));
+        update_post_meta($pid, '_nexv_price_updated', $ts);
+        update_post_meta($pid, '_nexv_price_src', basename($file));
+        $changed = 1;
+    } elseif ($price > 0 && !$ownerVar && $curPrice <= 0) {
+        update_post_meta($pid, '_nexv_price', $price);
+        update_post_meta($pid, '_nexv_price_updated', $ts);
+        update_post_meta($pid, '_nexv_price_src', basename($file));
+        $changed = 1;
+    }
+    if ($badges) {
+        $cur = array_values(array_filter(array_map('trim', explode('|', (string) get_post_meta($pid, '_nexv_badge', true))), 'strlen'));
+        $add = array_values(array_diff($badges, $cur));
+        if ($add) { update_post_meta($pid, '_nexv_badge', implode('|', array_merge($cur, $add))); $changed = 1; }
+    }
+    return $changed;
+}
+
+add_action('shutdown', function () {
+    $done = (array) get_option('nexv_cat_seed_done', []);
+    $todo = array_values(array_filter(nexv_cat_seed_files(), function ($f) use ($done) { return !in_array(basename($f), $done, true); }));
+    if (!$todo || get_transient('nexv_cat_seed_lock') || get_transient('nexv_img_seed_lock') || get_transient('nexv_price_seed_lock')) return;
+    if (function_exists('fastcgi_finish_request')) { set_transient('nexv_cat_seed_lock', 1, 200); @fastcgi_finish_request(); }
+    elseif (function_exists('litespeed_finish_request')) { set_transient('nexv_cat_seed_lock', 1, 200); @litespeed_finish_request(); }
+    elseif (!is_admin()) return;
+    else set_transient('nexv_cat_seed_lock', 1, 200);
+    @ignore_user_abort(true); @set_time_limit(200);
+    $file = $todo[0];
+    $list = json_decode((string) file_get_contents($file), true);
+    if (!is_array($list)) { $done[] = basename($file); update_option('nexv_cat_seed_done', $done, false); delete_transient('nexv_cat_seed_lock'); return; }
+    $st = (array) get_option('nexv_cat_seed_pos', []);
+    $pos = ($st['f'] ?? '') === basename($file) ? (int) $st['pos'] : 0;
+    $started = microtime(true); $n = 0; $set = 0;
+    wp_defer_term_counting(true);
+    while ($pos < count($list) && $n < 12 && microtime(true) - $started < 120) {
+        try { $set += nexv_cat_seed_one((array) $list[$pos], $file); } catch (\Throwable $e) { /* یک محصولِ خراب کلِ کار رو نگه نداره */ }
+        $pos++; $n++;
+    }
+    wp_defer_term_counting(false);
+    if ($pos >= count($list)) {
+        $done[] = basename($file);
+        update_option('nexv_cat_seed_done', $done, false);
+        update_option('nexv_cat_seed_last', ['f' => basename($file), 'n' => count($list), 'at' => time()], false);
+        delete_option('nexv_cat_seed_pos');
+    } else update_option('nexv_cat_seed_pos', ['f' => basename($file), 'pos' => $pos], false);
+    if ($set) {
+        if (function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products', 'categories']);
+        if (function_exists('nexv_hub_flush')) nexv_hub_flush();
+        update_option('nexv_lp_mod', time(), false);
+    }
+    delete_transient('nexv_cat_seed_lock');
+}, 996);

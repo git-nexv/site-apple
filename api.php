@@ -237,6 +237,7 @@ function nexv_wp_products_json() {
                 'price' => (int) get_post_meta($p->ID, '_nexv_price', true),
                 /* تاریخِ شمسیِ آخرین ویرایشِ قیمت؛ فقط توی صفحه‌ی خودِ محصول نشون داده می‌شه */
                 'priceUpdated' => function_exists('nexv_price_updated_label') ? nexv_price_updated_label($p->ID) : '',
+                'ts'    => (int) get_post_time('U', true, $p),   /* لیبلِ NEW تا ۲۴ ساعت (سمتِ مرورگر حساب می‌شه) */
                 'color' => get_post_meta($p->ID, '_nexv_color', true) ?: '#6a4dff',
                 'ic'    => get_post_meta($p->ID, '_nexv_icon', true) ?: 'disc',
                 'badge' => $badge !== '' ? explode('|', $badge)[0] : null,   // سازگاری با نسخه‌های قبلی
@@ -482,7 +483,7 @@ function nexv_variant_price_from_cart_key($cartKey, $variantPrices) {
     if (isset($variantPrices[$key])) return (int) $variantPrices[$key];
     $n = nexv_norm_variant_key($key);
     foreach ($variantPrices as $k => $v) { if (nexv_norm_variant_key($k) === $n && (int) $v > 0) return (int) $v; }
-    return 0;
+    return function_exists('nexv_variant_wild_price') ? nexv_variant_wild_price($variantPrices, $key) : 0;
 }
 
 /* جواب رو همین الان به مرورگر می‌فرسته و اتصال رو می‌بنده؛ اسکریپت بعدش در پس‌زمینه ادامه می‌ده
