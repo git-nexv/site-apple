@@ -198,6 +198,8 @@ add_action('shutdown', function () {
     $started = microtime(true); $n = 0; $set = 0;
     wp_defer_term_counting(true);
     while ($pos < count($list) && $n < 12 && microtime(true) - $started < 120) {
+        /* جایگاه قبل از هر ردیف ذخیره می‌شه: اگه دانلودی گیر کنه و PHP وسطش قطع بشه، دفعه‌ی بعد همون ردیف دوباره امتحان نمی‌شه و صف قفل نمی‌مونه */
+        update_option('nexv_cat_seed_pos', ['f' => basename($file), 'pos' => $pos + 1], false);
         try { $set += nexv_cat_seed_one((array) $list[$pos], $file); } catch (\Throwable $e) { /* یک محصولِ خراب کلِ کار رو نگه نداره */ }
         $pos++; $n++;
     }
