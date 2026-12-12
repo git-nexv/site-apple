@@ -42,8 +42,10 @@ function nexv_cat_seed_term($path) {
 
 /* عکسِ اصلی دانلود و پیوستِ محصول می‌شه؛ بقیه‌ی گالری آدرسِ مستقیم (سایتِ خودِ مالک) */
 function nexv_cat_seed_images($pid, $imgs, $alt) {
-    $imgs = array_values(array_filter((array) $imgs, function ($u) {
-        return is_string($u) && preg_match('#^https://apple-service\.ir/\d+-large_default/[A-Za-z0-9_\-]+\.(jpe?g|png|webp)$#i', $u);
+    $own = '#^https://apple-service\.ir/\d+-large_default/[A-Za-z0-9_\-]+\.(jpe?g|png|webp)$#i';
+    $other = '#^https://tikotech\.ir/wp-content/uploads/[A-Za-z0-9_\-./]+\.(jpe?g|png|webp)$#i';   /* به اجازه‌ی مالک؛ با چشم بررسی‌شده */
+    $imgs = array_values(array_filter((array) $imgs, function ($u) use ($own, $other) {
+        return is_string($u) && (preg_match($own, $u) || preg_match($other, $u));
     }));
     if (!$imgs) return false;
     require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -54,7 +56,11 @@ function nexv_cat_seed_images($pid, $imgs, $alt) {
     set_post_thumbnail($pid, $att);
     update_post_meta((int) $att, '_wp_attachment_image_alt', $alt);
     $gal = [(string) (int) $att];
-    foreach (array_slice($imgs, 1, 5) as $u) $gal[] = rawurlencode($u);
+    foreach (array_slice($imgs, 1, 5) as $u) {
+        if (preg_match($own, $u)) { $gal[] = rawurlencode($u); continue; }   /* سایتِ خودِ مالک: آدرسِ مستقیم */
+        $a2 = media_sideload_image($u, $pid, $alt, 'id');                    /* فروشگاهِ دیگه: دانلود، نه لینکِ مستقیم */
+        if (!is_wp_error($a2) && $a2) { update_post_meta((int) $a2, '_wp_attachment_image_alt', $alt); $gal[] = (string) (int) $a2; }
+    }
     update_post_meta($pid, '_nexv_gallery', implode(',', $gal));
     return true;
 }
