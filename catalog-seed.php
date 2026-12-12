@@ -40,25 +40,40 @@ function nexv_cat_seed_term($path) {
     return $tid;
 }
 
+/* یک عکس ← پیوستِ محصول؛ «theme:seed/img/…» از داخلِ قالب کپی می‌شه */
+function nexv_cat_seed_sideload($u, $pid, $alt) {
+    if (strpos($u, 'theme:') === 0) {
+        $src = get_template_directory() . '/' . substr($u, 6);
+        if (!is_file($src)) return new WP_Error('nofile', 'no file');
+        $tmp = wp_tempnam(basename($src));
+        if (!$tmp || !@copy($src, $tmp)) return new WP_Error('copy', 'copy failed');
+        $id = media_handle_sideload(['name' => basename($src), 'tmp_name' => $tmp], $pid, $alt);
+        if (is_wp_error($id)) @unlink($tmp);
+        return $id;
+    }
+    return media_sideload_image($u, $pid, $alt, 'id');
+}
 /* عکسِ اصلی دانلود و پیوستِ محصول می‌شه؛ بقیه‌ی گالری آدرسِ مستقیم (سایتِ خودِ مالک) */
 function nexv_cat_seed_images($pid, $imgs, $alt) {
     $own = '#^https://apple-service\.ir/\d+-large_default/[A-Za-z0-9_\-]+\.(jpe?g|png|webp)$#i';
-    $other = '#^https://tikotech\.ir/wp-content/uploads/[A-Za-z0-9_\-./]+\.(jpe?g|png|webp)$#i';   /* به اجازه‌ی مالک؛ با چشم بررسی‌شده */
-    $imgs = array_values(array_filter((array) $imgs, function ($u) use ($own, $other) {
-        return is_string($u) && (preg_match($own, $u) || preg_match($other, $u));
+    /* به اجازه‌ی مالک، با چشم بررسی‌شده: tikotech و عکس‌های رسمیِ خودِ اپل (cdsassets) — همیشه دانلود می‌شن */
+    $other = '#^https://(tikotech\.ir/wp-content/uploads|cdsassets\.apple\.com/live)/[A-Za-z0-9_\-./]+\.(jpe?g|png|webp)$#i';
+    $local = '#^theme:seed/img/[a-z0-9\-]+\.(jpe?g|png|webp)$#';                  /* فایلِ آماده‌شده داخلِ خودِ قالب */
+    $imgs = array_values(array_filter((array) $imgs, function ($u) use ($own, $other, $local) {
+        return is_string($u) && (preg_match($own, $u) || preg_match($other, $u) || preg_match($local, $u));
     }));
     if (!$imgs) return false;
     require_once ABSPATH . 'wp-admin/includes/image.php';
     require_once ABSPATH . 'wp-admin/includes/file.php';
     require_once ABSPATH . 'wp-admin/includes/media.php';
-    $att = media_sideload_image($imgs[0], $pid, $alt, 'id');
+    $att = nexv_cat_seed_sideload($imgs[0], $pid, $alt);
     if (is_wp_error($att) || !$att) return false;
     set_post_thumbnail($pid, $att);
     update_post_meta((int) $att, '_wp_attachment_image_alt', $alt);
     $gal = [(string) (int) $att];
     foreach (array_slice($imgs, 1, 5) as $u) {
         if (preg_match($own, $u)) { $gal[] = rawurlencode($u); continue; }   /* سایتِ خودِ مالک: آدرسِ مستقیم */
-        $a2 = media_sideload_image($u, $pid, $alt, 'id');                    /* فروشگاهِ دیگه: دانلود، نه لینکِ مستقیم */
+        $a2 = nexv_cat_seed_sideload($u, $pid, $alt);                       /* فروشگاهِ دیگه / فایلِ قالب: دانلود، نه لینکِ مستقیم */
         if (!is_wp_error($a2) && $a2) { update_post_meta((int) $a2, '_wp_attachment_image_alt', $alt); $gal[] = (string) (int) $a2; }
     }
     update_post_meta($pid, '_nexv_gallery', implode(',', $gal));

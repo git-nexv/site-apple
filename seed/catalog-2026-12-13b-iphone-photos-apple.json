@@ -1,0 +1,23 @@
+[
+{
+"slug": "iphone-x",
+"title": "گوشی موبایل اپل آیفون X | Apple iPhone X",
+"images": [
+"https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-x-colors.jpg"
+]
+},
+{
+"slug": "iphone-8-plus",
+"title": "گوشی موبایل اپل آیفون 8 پلاس | Apple iPhone 8 Plus",
+"images": [
+"https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-8-plus/iphone-8plus-colors.jpg"
+]
+},
+{
+"slug": "iphone-16-plus",
+"title": "گوشی موبایل اپل آیفون 16 پلاس | Apple iPhone 16 Plus",
+"images": [
+"theme:seed/img/iphone-16-plus.jpg"
+]
+}
+]
