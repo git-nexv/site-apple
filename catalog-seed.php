@@ -194,3 +194,22 @@ add_action('shutdown', function () {
     }
     delete_transient('nexv_cat_seed_lock');
 }, 996);
+
+/* به خواستِ مالک (۲۱ آذر ۱۴۰۵): فعلاً گوشی‌های فروشی (catalog-2026-12-11-iphones.json) عکس نداشته باشن.
+   یک‌بار: عکسِ شاخص (و فایلش در کتابخانه‌ی رسانه) و گالری‌شون پاک می‌شه. */
+add_action('init', function () {
+    if (get_option('nexv_phone_img_clear_v1')) return;
+    global $wpdb;
+    $ids = $wpdb->get_col("SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id
+        WHERE m.meta_key = '_nexv_cat_src' AND m.meta_value = 'catalog-2026-12-11-iphones.json' AND p.post_type = 'nexv_product'");
+    foreach ($ids as $pid) {
+        $pid = (int) $pid;
+        $att = (int) get_post_thumbnail_id($pid);
+        delete_post_thumbnail($pid);
+        delete_post_meta($pid, '_nexv_gallery');
+        /* فایل فقط وقتی پاک می‌شه که پیوستِ خودِ همین محصول باشه (عکسی که مالک جای دیگه استفاده کرده دست نمی‌خوره) */
+        if ($att && (int) get_post_field('post_parent', $att) === $pid) wp_delete_attachment($att, true);
+    }
+    update_option('nexv_phone_img_clear_v1', count($ids), false);
+    if ($ids && function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products']);
+}, 30);
