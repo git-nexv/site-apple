@@ -326,3 +326,40 @@ add_action('shutdown', function () {
     if ($n && function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products']);
     delete_transient('nexv_img_owner_lock');
 }, 994);
+
+/* دورِ دوم (۲۳ آذر): عکس‌های مالک برای بدنه/مادربرد/بلندگوی آیپد + گوشی‌های قدیمیِ بی‌عکس عکسِ آیفون ۸ رو می‌گیرن. یک‌بار. */
+add_action('shutdown', function () {
+    if (get_option('nexv_img_owner_v2') || get_transient('nexv_img_owner_lock')) return;
+    if (function_exists('fastcgi_finish_request')) { set_transient('nexv_img_owner_lock', 1, 300); @fastcgi_finish_request(); }
+    elseif (function_exists('litespeed_finish_request')) { set_transient('nexv_img_owner_lock', 1, 300); @litespeed_finish_request(); }
+    elseif (!is_admin()) return;
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    global $wpdb;
+    $noThumb = "NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id = p.ID AND m.meta_key = '_thumbnail_id')";
+    $atts = (array) get_option('nexv_img_owner_atts', []);
+    $n = 0;
+    foreach (['loudspeaker', 'motherboard', 'housing'] as $suf) {
+        $file = 'shared-ipad-' . $suf;
+        $ids = $wpdb->get_col($wpdb->prepare("SELECT p.ID FROM {$wpdb->posts} p WHERE p.post_type = 'nexv_product' AND p.post_status = 'publish' AND p.post_name LIKE %s AND p.post_name LIKE %s AND $noThumb", 'ipad-%', '%-' . $suf));
+        $ids = array_filter($ids, function ($id) { return trim((string) get_post_meta($id, '_nexv_gallery', true)) === ''; });
+        if (!$ids) continue;
+        if (empty($atts[$file]) || !get_post($atts[$file])) {
+            $a = nexv_cat_seed_sideload('theme:seed/img/' . $file . '.jpg', 0, $file);
+            if (is_wp_error($a) || !$a) continue;
+            $atts[$file] = (int) $a; update_option('nexv_img_owner_atts', $atts, false);
+        }
+        foreach ($ids as $pid) { set_post_thumbnail($pid, $atts[$file]); update_post_meta($pid, '_nexv_img_owner_shared', $file); $n++; }
+    }
+    /* گوشی‌های قدیمیِ فروشی: عکسِ آیفون ۸ */
+    $src = get_page_by_path('iphone-8', OBJECT, 'nexv_product');
+    $att = $src ? (int) get_post_thumbnail_id($src->ID) : 0;
+    if ($att) foreach (['iphone-4', 'iphone-4s', 'iphone-5', 'iphone-5c', 'iphone-5s', 'iphone-6', 'iphone-6-plus', 'iphone-6s', 'iphone-6s-plus', 'iphone-se-1st-gen'] as $s) {
+        $p = get_page_by_path($s, OBJECT, 'nexv_product');
+        if ($p && !get_post_thumbnail_id($p->ID)) { set_post_thumbnail($p->ID, $att); update_post_meta($p->ID, '_nexv_img_owner_shared', 'iphone-8'); $n++; }
+    }
+    update_option('nexv_img_owner_v2', $n, false);
+    if ($n && function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products']);
+    delete_transient('nexv_img_owner_lock');
+}, 993);
