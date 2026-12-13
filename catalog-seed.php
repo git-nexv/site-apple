@@ -293,3 +293,36 @@ add_action('shutdown', function () {
     if ($n && function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products']);
     delete_transient('nexv_img_share_lock');
 }, 995);
+
+/* عکس‌های مشترکی که خودِ مالک فرستاد (۲۳ آذر): seed/img/shared-<نوع>.jpg روی همه‌ی محصولاتِ بی‌عکسِ همون نوعِ قطعه
+   (همه‌ی خانواده‌ها). هر عکس فقط یک‌بار در کتابخانه‌ی رسانه ساخته می‌شه. نشانه: _nexv_img_owner_shared. یک‌بار. */
+add_action('shutdown', function () {
+    if (get_option('nexv_img_owner_v1') || get_transient('nexv_img_owner_lock')) return;
+    if (function_exists('fastcgi_finish_request')) { set_transient('nexv_img_owner_lock', 1, 300); @fastcgi_finish_request(); }
+    elseif (function_exists('litespeed_finish_request')) { set_transient('nexv_img_owner_lock', 1, 300); @litespeed_finish_request(); }
+    elseif (!is_admin()) return;
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    global $wpdb;
+    $map = ['internal-screw-set' => 'shared-screw-set', 'bottom-screws' => 'shared-screw-set', 'shield-set' => 'shared-shield-set', 'box' => 'shared-box',
+            'battery-adhesive' => 'shared-battery-adhesive', 'display-adhesive' => 'shared-display-adhesive', 'glass-replacement' => 'shared-glass-replacement'];
+    $atts = (array) get_option('nexv_img_owner_atts', []);
+    $n = 0;
+    foreach ($map as $suf => $file) {
+        $ids = $wpdb->get_col($wpdb->prepare("SELECT p.ID FROM {$wpdb->posts} p WHERE p.post_type = 'nexv_product' AND p.post_status = 'publish' AND p.post_name LIKE %s
+            AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id = p.ID AND m.meta_key = '_thumbnail_id')", '%-' . $wpdb->esc_like($suf)));
+        $ids = array_filter($ids, function ($id) { return trim((string) get_post_meta($id, '_nexv_gallery', true)) === ''; });
+        if (!$ids) continue;
+        if (empty($atts[$file]) || !get_post($atts[$file])) {
+            $a = nexv_cat_seed_sideload('theme:seed/img/' . $file . '.jpg', 0, $file);
+            if (is_wp_error($a) || !$a) continue;
+            $atts[$file] = (int) $a;
+            update_option('nexv_img_owner_atts', $atts, false);
+        }
+        foreach ($ids as $pid) { set_post_thumbnail($pid, $atts[$file]); update_post_meta($pid, '_nexv_img_owner_shared', $file); $n++; }
+    }
+    update_option('nexv_img_owner_v1', $n, false);
+    if ($n && function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products']);
+    delete_transient('nexv_img_owner_lock');
+}, 994);
