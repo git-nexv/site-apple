@@ -236,3 +236,60 @@ add_action('init', function () {
     update_option('nexv_phone_img_clear_v1', count($ids), false);
     if ($ids && function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products']);
 }, 30);
+
+/* به خواستِ مالک (۲۳ آذر): «عکسِ مشترک» — محصولِ قطعه‌ی بی‌عکس، عکسِ همون نوعِ قطعه از نزدیک‌ترین مدلِ همون خانواده
+   (آیفون/آیپد/اپل واچ) رو می‌گیره؛ فقط به پیوستِ موجود اشاره می‌کنه (فایلِ تازه ساخته نمی‌شه). نشانه: _nexv_img_shared = شناسه‌ی محصولِ منبع. یک‌بار. */
+function nexv_img_share_key($slug) {
+    static $suf = null;
+    if ($suf === null) {
+        $suf = explode(' ', 'battery-adhesive display-adhesive high-capacity-battery camera-lens-protector rear-camera-lens-glass screen-protector glass-replacement wireless-charging-flex charging-port-flex power-volume-flex proximity-sensor-flex face-id-flex rear-camera front-camera earpiece-speaker loudspeaker taptic-engine vibration-motor internal-screw-set bottom-screws shield-set side-button-digital-crown-flex back-glass sim-tray motherboard housing battery speaker lcd box');
+        usort($suf, function ($a, $b) { return strlen($b) - strlen($a); });
+    }
+    $fam = strpos($slug, 'apple-watch') === 0 ? 'apple-watch' : (strpos($slug, 'ipad') === 0 ? 'ipad' : (strpos($slug, 'iphone') === 0 ? 'iphone' : ''));
+    if ($fam === '') return null;
+    foreach ($suf as $p) if (substr($slug, -strlen($p) - 1) === '-' . $p) return [$fam, $p, substr($slug, 0, -strlen($p) - 1)];
+    return null;
+}
+add_action('shutdown', function () {
+    if (get_option('nexv_img_share_v1') || get_transient('nexv_img_share_lock')) return;
+    if (function_exists('fastcgi_finish_request')) { set_transient('nexv_img_share_lock', 1, 300); @fastcgi_finish_request(); }
+    elseif (function_exists('litespeed_finish_request')) { set_transient('nexv_img_share_lock', 1, 300); @litespeed_finish_request(); }
+    elseif (!is_admin()) return;
+    global $wpdb;
+    $rows = $wpdb->get_results("SELECT p.ID, p.post_name, (SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = p.ID AND meta_key = '_thumbnail_id' LIMIT 1) AS thumb
+        FROM {$wpdb->posts} p WHERE p.post_type = 'nexv_product' AND p.post_status = 'publish'");
+    $donors = []; $need = [];
+    foreach ($rows as $r) {
+        $k = nexv_img_share_key($r->post_name);
+        if (!$k) continue;
+        $gal = trim((string) get_post_meta($r->ID, '_nexv_gallery', true));
+        if ((int) $r->thumb > 0) $donors[$k[0] . '|' . $k[1]][] = [$k[2], (int) $r->thumb, (int) $r->ID];
+        elseif ($gal === '') $need[] = [$r->ID, $k];
+    }
+    $n = 0;
+    foreach ($need as [$pid, $k]) {
+        $list = $donors[$k[0] . '|' . $k[1]] ?? [];
+        if (!$list) continue;
+        /* نزدیک‌ترین مدل: بیشترین پیشوندِ مشترک با نامِ دستگاه (اپل واچ: همون سایز اول) */
+        $best = null; $bs = PHP_INT_MIN;
+        $sub = function ($x) { return preg_match('/-(mini|air|pro|plus|max|se|ultra)\b/', $x, $m) ? $m[1] : ''; };
+        $num = function ($x) { return preg_match('/(\d+)(?:st|nd|rd|th)?(?:-|$)/', preg_replace('/\d\dmm$/', '', $x), $m) ? (int) $m[1] : 0; };
+        foreach ($list as $d) {
+            $a = $k[2]; $b = $d[0];
+            $l = 0;
+            if ($sub($a) === $sub($b)) $l += 1000;                                            /* همون زیرخانواده (مینی/ایر/پرو/…) */
+            if (preg_match('/(\d\dmm)$/', $a, $x) && substr($b, -4) === $x[1]) $l += 500;   /* اپل واچ: همون سایز */
+            $l -= abs($num($a) - $num($b)) * 10;                                             /* نزدیک‌ترین نسل/سری */
+            if ($l > $bs) { $bs = $l; $best = $d; }
+        }
+        if (!$best) continue;
+        /* قطعه‌هایی که شکلشون بینِ نسل‌ها خیلی فرق داره: فقط از همون زیرخانواده (وگرنه بی‌عکس بمونه بهتره) */
+        if (in_array($k[1], ['housing', 'back-glass', 'rear-camera', 'front-camera', 'lcd', 'motherboard', 'glass-replacement'], true) && $sub($k[2]) !== $sub($best[0])) continue;
+        set_post_thumbnail($pid, $best[1]);
+        update_post_meta($pid, '_nexv_img_shared', $best[2]);
+        $n++;
+    }
+    update_option('nexv_img_share_v1', $n, false);
+    if ($n && function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products']);
+    delete_transient('nexv_img_share_lock');
+}, 995);
