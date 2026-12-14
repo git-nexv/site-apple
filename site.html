@@ -311,6 +311,27 @@ body.landing-view .section-sub{font-size:13.5px;}
 .sa-btn:hover{color:#fff; background:var(--accent); border-color:transparent;}
 .sa-btn.show:active{transform:scale(.88); transition-duration:.12s;}
 @media (hover:hover) and (pointer:fine){ .sa-btn{display:grid;} }
+/* صفحه‌بندیِ محصولاتِ صفحه‌ی اصلی/دسته: دو دکمه‌ی گردِ شیشه‌ای (مثلِ فلش‌های ردیفِ مقاله‌ها) + «صفحه‌ی X از N» */
+.grid-pager{display:flex; align-items:center; justify-content:center; gap:14px; margin:28px auto 6px;}
+.grid-pager[hidden]{display:none;}
+.gp-btn{width:46px; height:46px; border-radius:50%; padding:0; display:grid; place-items:center; cursor:pointer; color:var(--text);
+  background:var(--glass-solid); border:1px solid var(--glass-edge); box-shadow:var(--glass-hl), 0 10px 26px rgba(20,10,60,.18);
+  -webkit-backdrop-filter:blur(14px) saturate(180%); backdrop-filter:blur(14px) saturate(180%);
+  transition:transform .4s cubic-bezier(.3,1.5,.5,1), background .2s ease, color .2s ease, opacity .25s ease, box-shadow .25s ease;}
+.gp-btn svg{width:18px; height:18px;}
+.gp-btn:not(:disabled):hover{color:#fff; background:var(--accent); border-color:transparent; box-shadow:0 10px 26px color-mix(in srgb, var(--accent) 45%, transparent);}
+.gp-btn:not(:disabled):active{transform:scale(.88); transition-duration:.12s;}
+.gp-btn:disabled{opacity:.32; cursor:default; box-shadow:var(--glass-hl);}
+.gp-info{min-width:128px; text-align:center; padding:11px 20px; border-radius:999px; font-size:14px; font-weight:600; color:var(--text-dim);
+  background:var(--glass-solid); border:1px solid var(--glass-edge); box-shadow:var(--glass-hl), 0 10px 26px rgba(20,10,60,.14);
+  -webkit-backdrop-filter:blur(14px) saturate(180%); backdrop-filter:blur(14px) saturate(180%);}
+.gp-info b{color:var(--accent); font-size:16px; font-weight:800; margin:0 2px;}
+.grid-pager{gap:6px; flex-wrap:nowrap;}
+.gp-num{min-width:38px; height:38px; padding:0 8px; box-sizing:border-box; border-radius:12px; display:inline-grid; place-items:center; font:600 14px/1 inherit; cursor:pointer; color:var(--text);
+  background:var(--glass-solid); border:1px solid var(--glass-edge); box-shadow:var(--glass-hl);}
+.gp-num.on{background:var(--accent); color:#fff; border-color:transparent; cursor:default;}
+.gp-dots{opacity:.55; padding:0 2px;}
+.grid-pager .gp-btn{width:38px; height:38px;}
 
 /* محوشدنِ نرمِ لبه‌ی ردیف‌های افقی (محصولات پیشنهادی و مقالات) به‌جای بریدگیِ ناگهانی.
    هر لبه فقط وقتی محو می‌شه که واقعاً محتوای بیشتری پشتش باشه (با اسکریپت تنظیم می‌شه). */
@@ -2118,6 +2139,7 @@ body{ animation:nexvEnter .38s var(--ease-out) both; }
       </div>
     </div>
     <div class="grid" id="productGrid"></div>
+    <nav class="grid-pager" id="gridPager" aria-label="صفحه‌های محصولات" hidden></nav>
     <div id="searchModelReco"></div>
   </div>
 </section>
@@ -2709,11 +2731,47 @@ function wireProductCards(container){
   });
 }
 
-function render(list){
-  grid.innerHTML = list.map(cardHtml).join('');
+/* صفحه‌بندی: هر صفحه GRID_PAGE کارت؛ مشتری با «قبلی/بعدی» به همه‌ی محصولات می‌رسه بدونِ شلوغ‌شدنِ صفحه.
+   render(list, page) — بدونِ page همیشه از صفحه‌ی اول. */
+const GRID_PAGE = 24;
+let GRID_LIST = [], GRID_PAGE_NO = 0;
+function render(list, page){
+  GRID_LIST = list || [];
+  const pages = Math.max(1, Math.ceil(GRID_LIST.length / GRID_PAGE));
+  GRID_PAGE_NO = Math.min(Math.max(0, page | 0), pages - 1);
+  grid.innerHTML = GRID_LIST.slice(GRID_PAGE_NO * GRID_PAGE, (GRID_PAGE_NO + 1) * GRID_PAGE).map(cardHtml).join('');
   wireProductCards(grid);
   updateActiveFilterBox();
+  updateGridPager(pages);
 }
+function updateGridPager(pages){
+  const el = document.getElementById('gridPager');
+  if(!el) return;
+  let single = false; try{ single = !!SINGLE_VIEW_ID; }catch(_){}
+  el.hidden = pages <= 1 || single;
+  if(el.hidden){ el.innerHTML = ''; return; }
+  /* صفحه‌بندیِ جمع‌وجور مثلِ مقاله‌ها: قبلی، ۱، … دوروبرِ صفحه‌ی فعلی …، آخری، بعدی */
+  const cur = GRID_PAGE_NO, last = pages - 1, fa = n => (n + 1).toLocaleString('fa-IR');
+  const show = [...new Set([0, cur - 1, cur, cur + 1, last])].filter(n => n >= 0 && n <= last).sort((x, y) => x - y);
+  let h = `<button type="button" class="gp-btn" data-step="-1" aria-label="صفحه‌ی قبل" ${cur <= 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
+  let prev = -1;
+  show.forEach(n => {
+    if(prev >= 0 && n - prev > 1) h += '<span class="gp-dots">…</span>';
+    h += n === cur ? `<span class="gp-num on" aria-current="page">${fa(n)}</span>` : `<button type="button" class="gp-num" data-page="${n}">${fa(n)}</button>`;
+    prev = n;
+  });
+  h += `<button type="button" class="gp-btn" data-step="1" aria-label="صفحه‌ی بعد" ${cur >= last ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+  el.innerHTML = h;
+}
+function gotoGridPage(step, abs){
+  render(GRID_LIST, abs != null ? abs : GRID_PAGE_NO + step);
+  const y = grid.getBoundingClientRect().top + window.scrollY - 120;
+  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+}
+document.getElementById('gridPager').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b || b.disabled) return;
+  if(b.dataset.page != null) gotoGridPage(0, +b.dataset.page); else gotoGridPage(+b.dataset.step);
+});
 /* آخرین دسته‌ای که انتخاب شده کنارِ دکمه‌ی «فیلتر پیشرفته» نشون داده می‌شه */
 function updateActiveFilterBox(){
   const box = document.getElementById('advFilterActive');
@@ -2746,14 +2804,26 @@ const SINGLE_VIEW_ID = window.NEXV_SINGLE_PRODUCT
    فقط یک نمونه‌ی محدود (پیش‌فرض ۲۴ تا) نمایش داده می‌شه. هر بار که صفحه لود
    می‌شه، نمونه‌ها به‌صورت تصادفی انتخاب می‌شن تا محصولات مختلف دیده بشن. */
 const HOME_PRODUCTS_LIMIT = 24;
+let HOME_ORDER = null;   /* ترتیبِ تصادفیِ همه‌ی محصولات برای صفحه‌ی اصلی (هر بار باز شدنِ سایت یک‌بار) */
 function pickHomeProducts(){
-  if(PRODUCTS.length <= HOME_PRODUCTS_LIMIT) return PRODUCTS;
+  /* PRODUCTS همیشه همون آرایه‌ست و فقط محتواش عوض می‌شه؛ پس کلیدِ کش = تعداد + کامل/نمونه */
+  const sig = PRODUCTS.length + ':' + (PRODUCTS[0] ? PRODUCTS[0].id : '');
+  if(!PRODUCTS.length) return [];
+  if(HOME_ORDER && HOME_ORDER.sig === sig) return HOME_ORDER.list;
   const shuffled = PRODUCTS.slice();
   for(let i = shuffled.length - 1; i > 0; i--){
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  return shuffled.slice(0, HOME_PRODUCTS_LIMIT);
+  let list = shuffled;
+  if(HOME_ORDER){   /* لیستِ کامل جای نمونه‌ی اولیه رو گرفت: کارت‌هایی که مشتری دیده سرِ جاشون می‌مونن */
+    const byId = new Map(PRODUCTS.map(p => [String(p.id), p]));
+    const keep = HOME_ORDER.list.map(p => byId.get(String(p.id))).filter(Boolean);
+    const kset = new Set(keep.map(p => String(p.id)));
+    list = keep.concat(shuffled.filter(p => !kset.has(String(p.id))));
+  }
+  HOME_ORDER = { sig, list };
+  return list;
 }
 
 /* ---------------- پیشنهاد بر اساس جستجوهای قبلی مشتری ---------------- */
@@ -3114,7 +3184,7 @@ function renderTagView(tag){
   const list = PRODUCTS.filter(p => productHasTag(p, tag));
   render(list);
   if(!list.length && grid){
-    grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--text-dim); padding:40px 0;">فعلاً محصولی با برچسبِ «${escHtml(tag)}» وجود نداره.</p>`;
+    grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--text-dim); padding:40px 0;">فعلاً محصولی با برچسبِ «${escHtml(tag)}» وجود نداره.</p>`; updateGridPager(1);
   }
   window.scrollTo(0, 0);
 }
@@ -3311,6 +3381,7 @@ function loadProducts(){
             render(matchProducts(q));
           }else if(HOME_PREVIEW_SHOWN && cat === 'all'){
             /* صفحه‌ی اصلی از قبل با نمونه‌ی کوچیک پر شده؛ همون کارت‌ها می‌مونن تا جلوی چشمِ مشتری عوض نشن */
+            render(pickHomeProducts(), GRID_PAGE_NO);
           }else{
             render(cat === 'all' ? pickHomeProducts() : PRODUCTS.filter(p => (p.cats||[p.cat]).includes(cat)));
           }
