@@ -105,8 +105,15 @@ function nexv_cat_seed_article($it, $file) {
     return 1;
 }
 
+/* فهرستِ اسلاگ‌هایی که مالک نمی‌خواد (۲۴ آذر: گیمینگ، ساعت/مچ‌بندِ هوشمندِ غیرِ اپل، مودم، و کالاهای غیرِ اپلیِ غیرِ اکسسوری) */
+function nexv_cat_seed_skip() {
+    static $s = null;
+    if ($s === null) { $f = get_template_directory() . '/seed/catalog-skip.json'; $s = is_file($f) ? array_flip((array) json_decode((string) file_get_contents($f), true)) : []; }
+    return $s;
+}
 function nexv_cat_seed_one($it, $file) {
     global $wpdb;
+    if (isset(nexv_cat_seed_skip()[sanitize_title((string) ($it['slug'] ?? ''))]) && ($it['type'] ?? '') !== 'article') return 0;
     if (($it['type'] ?? '') === 'article') return nexv_cat_seed_article($it, $file);
     $slug = sanitize_title((string) ($it['slug'] ?? ''));
     $title = sanitize_text_field((string) ($it['title'] ?? ''));
@@ -363,3 +370,24 @@ add_action('shutdown', function () {
     if ($n && function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products']);
     delete_transient('nexv_img_owner_lock');
 }, 993);
+
+/* یک‌بار (۲۴ آذر): محصولاتِ واردشده‌ای که در catalog-skip.json هستن به زباله‌دان می‌رن (قابلِ برگشت) و دسته‌های خالی‌شده پاک می‌شن */
+add_action('shutdown', function () {
+    if (get_option('nexv_cat_skip_v1') || get_transient('nexv_cat_skip_lock')) return;
+    if (function_exists('fastcgi_finish_request')) { set_transient('nexv_cat_skip_lock', 1, 300); @fastcgi_finish_request(); }
+    elseif (function_exists('litespeed_finish_request')) { set_transient('nexv_cat_skip_lock', 1, 300); @litespeed_finish_request(); }
+    elseif (!is_admin()) return;
+    global $wpdb; $n = 0;
+    foreach (array_keys(nexv_cat_seed_skip()) as $slug) {
+        $ids = $wpdb->get_col($wpdb->prepare("SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_nexv_cat_src'
+            WHERE p.post_type = 'nexv_product' AND p.post_status = 'publish' AND p.post_name = %s", $slug));
+        foreach ($ids as $id) { wp_trash_post((int) $id); $n++; }
+    }
+    foreach (['gaming', 'smart-watches', 'portable-modems'] as $ts) {
+        $t = get_term_by('slug', $ts, 'nexv_cat');
+        if ($t && !get_posts(['post_type' => 'nexv_product', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'tax_query' => [['taxonomy' => 'nexv_cat', 'terms' => $t->term_id]]])) wp_delete_term($t->term_id, 'nexv_cat');
+    }
+    update_option('nexv_cat_skip_v1', $n, false);
+    if (function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products', 'categories']);
+    delete_transient('nexv_cat_skip_lock');
+}, 992);
