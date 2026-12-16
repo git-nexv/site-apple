@@ -2150,7 +2150,7 @@ function nexv_customize_register($wp_customize) {
     ]);
 
     $wp_customize->add_setting('nexv_instagram_url', [
-        'default'           => 'https://www.instagram.com/nexv.ir?igsh=bWRndTZ5aDQxMGFj&utm_source=qr',
+        'default'           => 'https://www.instagram.com/xapple.shop',
         'sanitize_callback' => 'esc_url_raw',
     ]);
     $wp_customize->add_control('nexv_instagram_url', [
@@ -3261,7 +3261,7 @@ add_action('admin_init', function () {
 /* =========================================================================
  * لوگوی سایت (logo.png در پوشه‌ی قالب) — برای صفحه‌های مستقل و آیکونِ تب
  * ========================================================================= */
-define('NEXV_ICON_VER', '20261126');   /* لوگوی N (آذر ۱۴۰۵) */
+define('NEXV_ICON_VER', '20261216');   /* لوگوی XAPPLE (۲۶ آذر ۱۴۰۵) */
 /* آیکون‌های سایت در پوشه‌ی icons قالب (از نسخه‌ی ۴۰۹۶ پیکسلی، با کیفیتِ کامل کوچیک شدن) */
 function nexv_icon_url($file) { return get_template_directory_uri() . '/icons/' . $file . '?v=' . NEXV_ICON_VER; }
 function nexv_logo_url() { return get_template_directory_uri() . '/logo.png?v=' . NEXV_ICON_VER; }
@@ -4459,7 +4459,7 @@ add_action('init', function () {
  * فقط کلمه‌ی جدای NEXV (نه NEXV_ یا nexv_ داخلِ کد)، «نکس وی/نکسوی/نکسو» و «nexv.ir» (به‌جز instagram.com/nexv.ir). هیچ چیزی حذف نمی‌شه.
  * ========================================================================= */
 function nexv_brand_text($s) {
-    $s = str_replace('instagram.com/nexv.ir', "\x01IG\x01", $s);
+    $s = str_replace('instagram.com/nexv.ir', 'instagram.com/xapple.shop', $s);   /* پیجِ اینستاگرام هم xapple.shop شد */
     $s = preg_replace(['/(?<![A-Za-z0-9_])NEXV(?![A-Za-z0-9_])/u', '/(?<![A-Za-z0-9_])Nexv(?![A-Za-z0-9_])/u', '/نکس ?وی/u', '/نکسوی/u', '/نکسو(?![\x{0600}-\x{06FF}])/u'],
                       ['XAPPLE', 'Xapple', 'ایکس اپل', 'ایکس اپل', 'ایکس اپل'], $s);
     return str_replace(["nexv.ir", "\x01IG\x01"], ['xapple.shop', 'instagram.com/nexv.ir'], $s);
@@ -4500,3 +4500,26 @@ add_action('init', function () {
     if (function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products', 'categories', 'articles']);
     if (function_exists('nexv_hub_flush')) nexv_hub_flush();
 }, 1);
+
+/* پیجِ اینستاگرام nexv.ir → xapple.shop در تنظیماتِ ذخیره‌شده (سفارشی‌سازی، Rank Math، متن‌ها). یک‌بار. */
+add_action('init', function () {
+    if (get_option('nexv_ig_move_v1')) return;
+    global $wpdb;
+    $sw = function ($v) use (&$sw) {
+        if (is_string($v)) {
+            if (strpos($v, 'instagram.com/nexv.ir') === false) return $v;
+            if (is_serialized($v)) { $u = @unserialize($v, ['allowed_classes' => false]); if ($u !== false) return serialize($sw($u)); }
+            return preg_replace('#instagram\.com/nexv\.ir(\?igsh=[^"\'\s<&]*(&(amp;|\#038;)?utm_source=qr)?)?#', 'instagram.com/xapple.shop', $v);
+        }
+        if (is_array($v)) { foreach ($v as $k => $x) $v[$k] = $sw($x); }
+        return $v;
+    };
+    foreach ($wpdb->get_results("SELECT option_id, option_value FROM {$wpdb->options} WHERE option_value LIKE '%instagram.com/nexv.ir%'") as $r)
+        $wpdb->update($wpdb->options, ['option_value' => $sw($r->option_value)], ['option_id' => $r->option_id]);
+    foreach ($wpdb->get_results("SELECT meta_id, meta_value FROM {$wpdb->postmeta} WHERE meta_value LIKE '%instagram.com/nexv.ir%'") as $r)
+        $wpdb->update($wpdb->postmeta, ['meta_value' => $sw($r->meta_value)], ['meta_id' => $r->meta_id]);
+    foreach ($wpdb->get_results("SELECT ID, post_content FROM {$wpdb->posts} WHERE post_content LIKE '%instagram.com/nexv.ir%'") as $r)
+        $wpdb->update($wpdb->posts, ['post_content' => $sw($r->post_content)], ['ID' => $r->ID]);
+    wp_cache_flush();
+    update_option('nexv_ig_move_v1', time(), false);
+}, 2);

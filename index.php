@@ -312,7 +312,7 @@ if (function_exists('is_page') && is_page('terms')) {
 if (function_exists('is_page') && is_page('about')) {
     $phone = get_theme_mod('nexv_contact_phone', '09104750001');
     $wa = get_theme_mod('nexv_contact_whatsapp', '09104750001');
-    $ig = get_theme_mod('nexv_instagram_url', 'https://www.instagram.com/nexv.ir');
+    $ig = get_theme_mod('nexv_instagram_url', 'https://www.instagram.com/xapple.shop');
     $tel_href = 'tel:' . preg_replace('/[^0-9+]/', '', (string) $phone);
     $wa_href = 'https://wa.me/98' . ltrim(preg_replace('/[^0-9]/', '', (string) $wa), '0');
     ?>
@@ -416,7 +416,7 @@ $topbar_enabled = get_theme_mod('nexv_topbar_enabled', true);
 $topbar_bg      = get_theme_mod('nexv_topbar_bg', '#8b6bff');
 $contact_phone  = get_theme_mod('nexv_contact_phone', '09104750001');
 $contact_wa     = get_theme_mod('nexv_contact_whatsapp', '09104750001');
-$instagram_url  = get_theme_mod('nexv_instagram_url', 'https://www.instagram.com/nexv.ir?igsh=bWRndTZ5aDQxMGFj&utm_source=qr');
+$instagram_url  = get_theme_mod('nexv_instagram_url', 'https://www.instagram.com/xapple.shop');
 
 $topbar_html  = '';
 /* بخش ۱ هدر (نوار بنفش): همون‌جای قبلی می‌مونه، فقط ۱ میلی‌متر از بالا/چپ/راستِ لبه‌ی

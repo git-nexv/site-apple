@@ -208,7 +208,7 @@ function nexv_lp_cat_grid() {
 }
 function nexv_lp_org_schema() {
     $alts = ['ایکس اپل', 'ایکس اپل', 'Xapple', 'XAPPLE.ir', 'فروشگاه اینترنتی ایکس اپل'];
-    $ig = 'https://www.instagram.com/nexv.ir';
+    $ig = 'https://www.instagram.com/xapple.shop';
     $logo = function_exists('nexv_logo_url') ? nexv_logo_url() : '';
     return [
         ['@type' => 'WebSite', '@id' => home_url('/#website'), 'url' => home_url('/'), 'name' => 'XAPPLE', 'alternateName' => $alts, 'inLanguage' => 'fa-IR',
