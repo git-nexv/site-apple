@@ -32,9 +32,9 @@ add_action('wp_head', function () {
     if (!is_admin_bar_showing()) return;
     ?>
     <style>
-        #wpadminbar{background:#1a1a1a !important; border-bottom:2px solid #b45cff;}
+        #wpadminbar{background:#1a1a1a !important; border-bottom:2px solid #8b6bff;}
         #wpadminbar .ab-item, #wpadminbar a.ab-item, #wpadminbar > #wp-toolbar span.ab-label, #wpadminbar > #wp-toolbar span.noticon{color:#e6e6e6 !important;}
-        #wpadminbar .ab-icon, #wpadminbar .ab-icon:before{color:#b45cff !important;}
+        #wpadminbar .ab-icon, #wpadminbar .ab-icon:before{color:#8b6bff !important;}
         #wpadminbar .hover > .ab-item, #wpadminbar li:hover > .ab-item, #wpadminbar li.hover > .ab-item{background:#2a2a2a !important; color:#fff !important;}
         #wpadminbar #wp-admin-bar-my-account.with-avatar .avatar{border-radius:4px;}
         #wpadminbar #wp-admin-bar-top-secondary{direction:ltr;}
@@ -889,7 +889,7 @@ add_action('admin_post_nexv_import_products', function () {
             }
             if ($groups) update_post_meta($post_id, '_nexv_variant_groups', wp_json_encode($groups, JSON_UNESCAPED_UNICODE));
         }
-        if (!get_post_meta($post_id, '_nexv_color', true)) update_post_meta($post_id, '_nexv_color', '#9b30ff');
+        if (!get_post_meta($post_id, '_nexv_color', true)) update_post_meta($post_id, '_nexv_color', '#6a4dff');
         if (!get_post_meta($post_id, '_nexv_icon', true)) update_post_meta($post_id, '_nexv_icon', 'disc');
 
         /* ذخیره‌ی فیلدهای Rank Math (پلاگین این کلیدهای متا رو خودش می‌خونه و توی
@@ -1689,7 +1689,7 @@ function nexv_product_meta_box_html($post) {
     $color = get_post_meta($post->ID, '_nexv_color', true);
     $ic    = get_post_meta($post->ID, '_nexv_icon', true);
     $badge = get_post_meta($post->ID, '_nexv_badge', true);
-    if ($color === '') { $color = '#9b30ff'; }
+    if ($color === '') { $color = '#6a4dff'; }
     if ($ic === '')    { $ic = 'phone'; }
     $icons = [
         'phone'   => 'گوشی (آیفون)',
@@ -2161,7 +2161,7 @@ function nexv_customize_register($wp_customize) {
     ]);
 
     $wp_customize->add_setting('nexv_topbar_bg', [
-        'default'           => '#b45cff',
+        'default'           => '#8b6bff',
         'sanitize_callback' => 'sanitize_hex_color',
     ]);
     $wp_customize->add_control(new WP_Customize_Color_Control($wp_customize, 'nexv_topbar_bg', [
@@ -2777,7 +2777,7 @@ function nexv_update_toast_html() {
     $k = 'nexv_update_done_' . get_current_user_id();
     if (!get_transient($k)) return '';
     delete_transient($k);
-    return '<div id="nexv-upd-toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:999999;background:#1a1a1a;color:#fff;border:1px solid #b45cff;padding:10px 18px;border-radius:12px;font-size:14px;direction:rtl;line-height:1.6;height:auto">✓ سایت به آخرین نسخه به‌روز شد.</div><script>setTimeout(function(){var t=document.getElementById("nexv-upd-toast");if(t)t.remove();},3500);</script>';
+    return '<div id="nexv-upd-toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:999999;background:#1a1a1a;color:#fff;border:1px solid #8b6bff;padding:10px 18px;border-radius:12px;font-size:14px;direction:rtl;line-height:1.6;height:auto">✓ سایت به آخرین نسخه به‌روز شد.</div><script>setTimeout(function(){var t=document.getElementById("nexv-upd-toast");if(t)t.remove();},3500);</script>';
 }
 add_action('admin_notices', function () {
     $k = 'nexv_update_done_' . get_current_user_id();
@@ -3008,7 +3008,7 @@ add_action('admin_init', function () {
                 }
                 if ($groups) update_post_meta($id, '_nexv_variant_groups', wp_json_encode($groups, JSON_UNESCAPED_UNICODE));
             }
-            update_post_meta($id, '_nexv_color', '#9b30ff');
+            update_post_meta($id, '_nexv_color', '#6a4dff');
             update_post_meta($id, '_nexv_icon', 'disc');
             if (!empty($r['Categories'])) {
                 $leaf = nexv_resolve_cat_for_product($r['Categories'], $name);
@@ -3261,7 +3261,7 @@ add_action('admin_init', function () {
 /* =========================================================================
  * لوگوی سایت (logo.png در پوشه‌ی قالب) — برای صفحه‌های مستقل و آیکونِ تب
  * ========================================================================= */
-define('NEXV_ICON_VER', '20261217');   /* لوگوی XAPPLE (۲۶ آذر ۱۴۰۵) */
+define('NEXV_ICON_VER', '20261218');   /* لوگوی XAPPLE (۲۶ آذر ۱۴۰۵) */
 /* آیکون‌های سایت در پوشه‌ی icons قالب (از نسخه‌ی ۴۰۹۶ پیکسلی، با کیفیتِ کامل کوچیک شدن) */
 function nexv_icon_url($file) { return get_template_directory_uri() . '/icons/' . $file . '?v=' . NEXV_ICON_VER; }
 function nexv_logo_url() { return get_template_directory_uri() . '/logo.png?v=' . NEXV_ICON_VER; }
@@ -3525,14 +3525,14 @@ function nexv_related_products_html($ids, $title = 'محصولات مرتبط') 
   display:flex; flex-direction:column; box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 12px 28px rgba(20,10,60,.08); transition:transform .3s ease;}
 .rp-card:hover{transform:translateY(-4px);}
 .rp-img{width:100%; aspect-ratio:1/1; border-radius:14px; overflow:hidden; display:grid; place-items:center; margin-bottom:12px;
-  background:linear-gradient(160deg,#9b30ff 0%, rgba(155,48,255,.25) 120%);}
+  background:linear-gradient(160deg,#6a4dff 0%, rgba(106,77,255,.25) 120%);}
 .rp-img img{width:100%; height:100%; object-fit:cover; display:block;}
 .rp-img.has{background:#f1f0f6;}
 .rp-img svg{width:46px; height:46px; stroke:#fff;}
 .rp-card h3{font-size:14px; line-height:1.6; margin:0 0 8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:3.2em;}
 .rp-price{margin-top:auto; font-weight:800; font-size:14.5px;}
 .rp-price small{font-size:11px; color:#7a7788; font-weight:400; margin-right:3px;}
-.rp-price .call{font-size:12px; color:#9b30ff;}
+.rp-price .call{font-size:12px; color:#6a4dff;}
 html[data-theme="dark"] .rp-card{background:#15141c; border-color:rgba(255,255,255,.08); box-shadow:0 12px 28px rgba(0,0,0,.45);}
 html[data-theme="dark"] .rp-img.has{background:#1f1e29;}
 </style>
@@ -3776,7 +3776,7 @@ add_action('template_redirect', function () {
     echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>این صفحه حذف شده | XAPPLE</title></head>'
        . '<body style="font-family:Vazirmatn,Tahoma,sans-serif;text-align:center;padding:80px 16px;background:#f3f1f9;color:#201f2b">'
        . '<h1 style="font-size:20px">این صفحه دیگه وجود نداره</h1><p style="color:#7a7788">آدرسی که باز کردید مربوط به نسخه‌ی قبلیِ سایته.</p>'
-       . '<a href="' . esc_url(home_url('/')) . '" style="display:inline-block;margin-top:14px;padding:10px 22px;border-radius:30px;background:#9b30ff;color:#fff;text-decoration:none">رفتن به فروشگاه XAPPLE</a></body></html>';
+       . '<a href="' . esc_url(home_url('/')) . '" style="display:inline-block;margin-top:14px;padding:10px 22px;border-radius:30px;background:#6a4dff;color:#fff;text-decoration:none">رفتن به فروشگاه XAPPLE</a></body></html>';
     exit;
 }, 50);
 
@@ -4344,7 +4344,7 @@ function nexv_manifest_data() {
     return [
         'name' => 'XAPPLE — فروشگاه قطعات اپل', 'short_name' => 'XAPPLE', 'lang' => 'fa', 'dir' => 'rtl', 'id' => home_url('/'),
         'start_url' => home_url('/?source=pwa'), 'scope' => home_url('/'), 'display' => 'standalone',
-        'background_color' => '#f3f1f9', 'theme_color' => '#9b30ff',
+        'background_color' => '#f3f1f9', 'theme_color' => '#6a4dff',
         'icons' => [
             ['src' => nexv_icon_url('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
             ['src' => nexv_icon_url('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],

@@ -337,8 +337,8 @@ add_action('template_redirect', function () {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#f7f6fb;--card:#fff;--text:#201f2b;--dim:#7a7788;--accent:#9b30ff;--soft:rgba(155,48,255,.10);--line:rgba(20,10,60,.08);}
-html[data-theme="dark"]{--bg:#08080d;--card:#15141c;--text:#ececf4;--dim:#9a97ad;--accent:#b45cff;--soft:rgba(180,92,255,.16);--line:rgba(255,255,255,.08);}
+:root{--bg:#f7f6fb;--card:#fff;--text:#201f2b;--dim:#7a7788;--accent:#6a4dff;--soft:rgba(106,77,255,.10);--line:rgba(20,10,60,.08);}
+html[data-theme="dark"]{--bg:#08080d;--card:#15141c;--text:#ececf4;--dim:#9a97ad;--accent:#8b6bff;--soft:rgba(139,107,255,.16);--line:rgba(255,255,255,.08);}
 body{font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:24px 16px 130px;}
 .hub{max-width:860px;margin:0 auto;}
 .crumbs{font-size:12.5px;color:var(--dim);margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px;}

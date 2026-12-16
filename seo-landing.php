@@ -147,7 +147,7 @@ function nexv_lp_render($o) {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <style>
-:root{--bg:#f7f6fb;--card:#fff;--text:#201f2b;--dim:#5c5a6c;--line:#eee;--accent:#9b30ff;--soft:#efebff}
+:root{--bg:#f7f6fb;--card:#fff;--text:#201f2b;--dim:#5c5a6c;--line:#eee;--accent:#6a4dff;--soft:#efebff}
 html[data-theme="dark"]{--bg:#08080d;--card:#15141c;--text:#ececf4;--dim:#b9b6c9;--line:#26242f;--accent:#a58fff;--soft:#1d1733}
 html,body{background:var(--bg)}
 body{font-family:'Vazirmatn',Tahoma,sans-serif;margin:0;padding:28px 16px 120px;color:var(--text);line-height:2}

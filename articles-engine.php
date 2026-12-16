@@ -95,7 +95,7 @@ function nexv_art_more_html($aid) {
     if (!$ids) return '';
     $h = '<section class="art-more"><h2>مقاله‌های مرتبط</h2><ul>';
     foreach ($ids as $id) $h .= '<li><a href="' . esc_url(get_permalink($id)) . '">' . esc_html(nexv_art_display_title(get_the_title($id)))
-        . (time() - (int) get_post_time('U', true, $id) < 48 * HOUR_IN_SECONDS ? ' <span style="display:inline-block;vertical-align:middle;background:#9b30ff;color:#fff;font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.5px;padding:4px 7px;border-radius:999px;margin-inline-start:4px">NEW</span>' : '') . '</a></li>';
+        . (time() - (int) get_post_time('U', true, $id) < 48 * HOUR_IN_SECONDS ? ' <span style="display:inline-block;vertical-align:middle;background:#6a4dff;color:#fff;font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.5px;padding:4px 7px;border-radius:999px;margin-inline-start:4px">NEW</span>' : '') . '</a></li>';
     return $h . '</ul></section>';
 }
 function nexv_art_css() {
@@ -103,7 +103,7 @@ function nexv_art_css() {
         . '.art-rel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}'
         . '.art-rel-card{display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:16px;padding:10px;text-decoration:none;color:#201f2b;box-shadow:0 8px 22px rgba(0,0,0,.06)}'
         . '.art-rel-card img,.art-rel-card .ph{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#f3f2f7;display:block}'
-        . '.art-rel-card b{font-size:12.5px;line-height:1.7}.art-rel-card small{font-size:12px;color:#9b30ff;font-weight:700}.art-rel-card i{font-style:normal;font-size:11.5px;color:#7a7788}'
+        . '.art-rel-card b{font-size:12.5px;line-height:1.7}.art-rel-card small{font-size:12px;color:#6a4dff;font-weight:700}.art-rel-card i{font-style:normal;font-size:11.5px;color:#7a7788}'
         . '.art-more ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.art-more a{display:block;background:#fff;border-radius:12px;padding:10px 14px;text-decoration:none;color:#201f2b;font-size:13.5px}'
         . 'html[data-theme="dark"] .art-rel-card,html[data-theme="dark"] .art-more a{background:#15141c;color:#ececf4}html[data-theme="dark"] .art-rel-card img,html[data-theme="dark"] .art-rel-card .ph{background:#1f1d28}';
 }
@@ -490,7 +490,7 @@ function nexv_art_items($ids) {
         $vg = json_decode((string) get_post_meta($id, '_nexv_variant_groups', true), true);
         $csv = function ($k) use ($id) { return array_values(array_filter(array_map('trim', explode(',', (string) get_post_meta($id, $k, true))))); };
         $out[] = ['id' => (string) $id, 'title' => get_the_title($id), 'spec' => (string) get_post_meta($id, '_nexv_spec', true),
-            'price' => (int) get_post_meta($id, '_nexv_price', true), 'color' => (string) get_post_meta($id, '_nexv_color', true) ?: '#9b30ff',
+            'price' => (int) get_post_meta($id, '_nexv_price', true), 'color' => (string) get_post_meta($id, '_nexv_color', true) ?: '#6a4dff',
             'ic' => get_post_meta($id, '_nexv_icon', true) ?: 'disc',
             'badges' => $badge !== '' ? array_values(array_filter(array_map('trim', explode('|', $badge)), 'strlen')) : [],
             'url' => get_permalink($id), 'image' => $img ?: null, 'thumb' => ($thumb ?: $img) ?: null,
