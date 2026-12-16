@@ -345,7 +345,7 @@ function nexv_sp_extra_html($pid) {
 function nexv_sp_css() {
     return '<style>.sp-x h3{font-size:16px;font-weight:800;margin:22px 0 10px;color:var(--text,#201f2b)}.sp-x ul{padding-right:20px;margin:0 0 10px}.sp-x li{margin-bottom:4px}'
         . '.sp-t{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:6px}.sp-t th,.sp-t td{padding:9px 10px;border-bottom:1px solid var(--border,#e6e4ee);text-align:right;vertical-align:top;line-height:1.9}'
-        . '.sp-t th{width:34%;font-weight:700;color:var(--text,#201f2b);white-space:nowrap}.sp-t a,.sp-links a{color:var(--accent,#6a4dff);text-decoration:none}'
+        . '.sp-t th{width:34%;font-weight:700;color:var(--text,#201f2b);white-space:nowrap}.sp-t a,.sp-links a{color:var(--accent,#9b30ff);text-decoration:none}'
         . '.sp-faq details{border:1px solid var(--border,#e6e4ee);border-radius:12px;padding:10px 14px;margin-bottom:8px}.sp-faq summary{cursor:pointer;font-weight:700;color:var(--text,#201f2b);line-height:1.9}.sp-faq p{margin:8px 0 2px}'
         . '.sp-links{list-style:none;padding:0!important;display:flex;flex-wrap:wrap;gap:8px}.sp-links li{margin:0}.sp-links a{display:block;border:1px solid var(--border,#e6e4ee);border-radius:999px;padding:5px 12px;font-size:13px;line-height:1.8}'
         . '@media (max-width:560px){.sp-t th{width:40%;white-space:normal}}</style>';

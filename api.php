@@ -238,7 +238,7 @@ function nexv_wp_products_json() {
                 /* تاریخِ شمسیِ آخرین ویرایشِ قیمت؛ فقط توی صفحه‌ی خودِ محصول نشون داده می‌شه */
                 'priceUpdated' => function_exists('nexv_price_updated_label') ? nexv_price_updated_label($p->ID) : '',
                 'ts'    => (int) get_post_time('U', true, $p),   /* لیبلِ NEW تا ۲۴ ساعت (سمتِ مرورگر حساب می‌شه) */
-                'color' => get_post_meta($p->ID, '_nexv_color', true) ?: '#6a4dff',
+                'color' => get_post_meta($p->ID, '_nexv_color', true) ?: '#9b30ff',
                 'ic'    => get_post_meta($p->ID, '_nexv_icon', true) ?: 'disc',
                 'badge' => $badge !== '' ? explode('|', $badge)[0] : null,   // سازگاری با نسخه‌های قبلی
                 'badges' => $badge !== '' ? array_values(array_filter(array_map('trim', explode('|', $badge)), 'strlen')) : [],
@@ -850,7 +850,7 @@ switch ($action) {
         if (empty($p['title']) || !isset($p['price'])) json_fail('عنوان و قیمت الزامی است.');
         $id = $p['id'] ?? ('p' . substr(md5(uniqid('', true)), 0, 8));
         $db['products'][] = [
-            'id' => $id, 'cat' => $p['cat'] ?? 'acc', 'color' => $p['color'] ?? '#6a4dff',
+            'id' => $id, 'cat' => $p['cat'] ?? 'acc', 'color' => $p['color'] ?? '#9b30ff',
             'ic' => $p['ic'] ?? 'disc', 'title' => $p['title'], 'spec' => $p['spec'] ?? '',
             'price' => (int) $p['price'], 'badge' => $p['badge'] ?? null,
         ];

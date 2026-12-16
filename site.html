@@ -26,32 +26,32 @@
   --text:#111113;
   --text-dim:#6b6b70;
   --border:rgba(10,10,15,0.09);
-  --accent:#6a4dff;
-  --accent-2:#7c9dff; /* قبلاً سبز بود؛ آبیِ یاسیِ ملایم */
-  --accent-soft:rgba(106,77,255,0.12);
+  --accent:#9b30ff;
+  --accent-2:#d06bff; /* قبلاً سبز بود؛ آبیِ یاسیِ ملایم */
+  --accent-soft:rgba(155,48,255,0.12);
   --danger:#ff4d5e;
   --shadow:0 20px 50px rgba(20,15,50,0.08);
   --radius:22px;
-  --glow: radial-gradient(circle at 30% 20%, rgba(106,77,255,.35), transparent 60%);
+  --glow: radial-gradient(circle at 30% 20%, rgba(155,48,255,.35), transparent 60%);
 }
 [data-theme="dark"]{
-  --bg:#07070b;
-  --bg-elev:rgba(30,30,40,.55);
-  --bg-elev-2:rgba(255,255,255,.06);
-  --glass-solid:rgba(26,26,34,.82);
-  --glass-edge:rgba(255,255,255,.12);
+  --bg:#000000;
+  --bg-elev:rgba(34,18,52,.58);
+  --bg-elev-2:rgba(170,90,255,.09);
+  --glass-solid:rgba(24,12,38,.86);
+  --glass-edge:rgba(200,140,255,.18);
   --glass-hl:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.03);
   --glass-shadow:0 14px 40px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3);
   --lens-tint:rgba(255,255,255,.03);
-  --row-solid:#16151d;
+  --row-solid:#140a20;
   --text:#f3f3f6;
-  --text-dim:#94949c;
-  --border:rgba(255,255,255,0.08);
-  --accent:#8b6bff;
-  --accent-2:#93adff;
-  --accent-soft:rgba(139,107,255,0.16);
+  --text-dim:#a99bbd;
+  --border:rgba(190,120,255,0.14);
+  --accent:#b45cff;
+  --accent-2:#de8bff;
+  --accent-soft:rgba(180,92,255,0.16);
   --shadow:0 25px 60px rgba(0,0,0,0.45);
-  --glow: radial-gradient(circle at 30% 20%, rgba(139,107,255,.28), transparent 60%);
+  --glow: radial-gradient(circle at 30% 20%, rgba(180,92,255,.42), transparent 60%);
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 html{scroll-behavior:smooth;}
@@ -1438,9 +1438,9 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
 [data-theme="dark"] .hx-glass{
   background:
     radial-gradient(70% 38% at 30% 14%, rgba(255,255,255,.75), rgba(255,255,255,0) 70%),
-    radial-gradient(80% 80% at 70% 90%, rgba(139,107,255,.26), transparent 70%),
+    radial-gradient(80% 80% at 70% 90%, rgba(180,92,255,.26), transparent 70%),
     #e3dcfb;
-  box-shadow:inset 0 2px 1px rgba(255,255,255,.9), inset 0 -18px 40px rgba(139,107,255,.18),
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.9), inset 0 -18px 40px rgba(180,92,255,.18),
              inset 0 0 0 1px rgba(255,255,255,.35), 0 30px 60px -20px rgba(0,0,0,.6);
 }
 @keyframes hxSpin{to{transform:rotate(360deg);}}
@@ -1458,7 +1458,7 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
 .hx-devices::after{ /* براقیِ شیشه روی عکس */
   content:""; position:absolute; inset:0; pointer-events:none; z-index:5; border-radius:inherit;
   background:linear-gradient(160deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 32%);
-  box-shadow:inset 0 2px 1px rgba(255,255,255,.9), inset 0 0 0 1px rgba(255,255,255,.35), inset 0 -18px 40px rgba(139,107,255,.16);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.9), inset 0 0 0 1px rgba(255,255,255,.35), inset 0 -18px 40px rgba(180,92,255,.16);
 }
 .hx-dev{grid-area:1/1; width:34%; height:34%; opacity:0; transform:scale(.8) translateY(8px); filter:blur(10px);
   transition:opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1), filter .9s cubic-bezier(.16,1,.3,1);}

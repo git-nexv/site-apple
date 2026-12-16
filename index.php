@@ -67,7 +67,7 @@ if (function_exists('is_singular') && is_singular('nexv_article')) {
             .article-page .body-content h2{font-size:16px; margin:18px 0 8px; line-height:1.7;}
             .article-page .body-content h3{font-size:15px; margin:14px 0 6px;}
             .article-page .body-content ul, .article-page .body-content ol{padding-right:20px; margin:0 0 12px;}
-            .article-page .body-content a{color:#6a4dff;}
+            .article-page .body-content a{color:#9b30ff;}
             .article-page .body-content li{margin-bottom:4px;}
             .article-page .body-content img{max-width:100%; border-radius:12px; margin:14px 0;}
             .article-page .body-content p{margin-bottom:12px;}
@@ -130,7 +130,7 @@ if (function_exists('is_post_type_archive') && is_post_type_archive('nexv_articl
             .blog-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
             @media (max-width:760px){ .blog-grid{grid-template-columns:1fr;} }
             .blog-card{display:block; background:#fff; border-radius:16px; overflow:hidden; text-decoration:none; color:inherit; box-shadow:0 12px 26px rgba(0,0,0,.06);}
-            .blog-card{position:relative;} .art-new{display:inline-block; vertical-align:2px; margin-inline-end:6px; background:#6a4dff; color:#fff; font:800 10px/1 system-ui,sans-serif; letter-spacing:.6px; padding:4px 8px; border-radius:999px;}
+            .blog-card{position:relative;} .art-new{display:inline-block; vertical-align:2px; margin-inline-end:6px; background:#9b30ff; color:#fff; font:800 10px/1 system-ui,sans-serif; letter-spacing:.6px; padding:4px 8px; border-radius:999px;}
             .blog-card img{width:100%; aspect-ratio:16/9; object-fit:cover;}
             .blog-card .b{padding:14px 16px 18px;}
             .blog-card h3{font-size:14.5px; line-height:1.6; margin-bottom:6px;}
@@ -176,7 +176,7 @@ if (function_exists('is_post_type_archive') && is_post_type_archive('nexv_articl
                 foreach ($pgShow as $n) {
                     if ($pgPrev && $n - $pgPrev > 1) echo '<span style="padding:0 2px;opacity:.55">…</span>';
                     echo $n === $nx_pg
-                        ? '<span aria-current="page" style="' . $pgBtn . 'background:#6a4dff;color:#fff">' . esc_html(nexv_hub_fa_digits($n)) . '</span>'
+                        ? '<span aria-current="page" style="' . $pgBtn . 'background:#9b30ff;color:#fff">' . esc_html(nexv_hub_fa_digits($n)) . '</span>'
                         : '<a class="pg-b" href="' . $pgUrl($n) . '" style="' . $pgBtn . '">' . esc_html(nexv_hub_fa_digits($n)) . '</a>';
                     $pgPrev = $n;
                 }
@@ -263,7 +263,7 @@ if (function_exists('is_page') && is_page('terms')) {
             .rule{padding:20px 0; border-top:1px solid #eee;}
             .rule:first-of-type{border-top:none; padding-top:4px;}
             .rule h2{display:flex; align-items:center; gap:10px; font-size:15.5px; margin:0 0 8px;}
-            .rule h2 i{flex:none; width:26px; height:26px; border-radius:9px; background:#f2f0fb; color:#6a4dff;
+            .rule h2 i{flex:none; width:26px; height:26px; border-radius:9px; background:#f2f0fb; color:#9b30ff;
                 font-size:12.5px; font-weight:800; font-style:normal; display:grid; place-items:center;}
             .rule p{margin:0; font-size:14px; line-height:2.05; color:#4c4a5c;}
             .rule p b{color:#201f2b;}
@@ -349,7 +349,7 @@ if (function_exists('is_page') && is_page('about')) {
             html[data-theme="dark"] .about-row{border-top-color:#26242f;}
             html[data-theme="dark"] .about-row span, html[data-theme="dark"] .about-row a{color:#ececf4;}
             .about-links{display:flex; gap:10px; justify-content:center; margin-top:24px;}
-            .about-links a{padding:10px 18px; border-radius:10px; background:#f2f0fb; color:#6a4dff; font-size:13.5px; text-decoration:none; font-weight:700;}
+            .about-links a{padding:10px 18px; border-radius:10px; background:#f2f0fb; color:#9b30ff; font-size:13.5px; text-decoration:none; font-weight:700;}
             .about-back{display:inline-block; margin-top:22px; font-size:12.5px; color:#7a7788; text-decoration:none;}
             /* ورودِ نرمِ صفحه، هماهنگ با بقیه‌ی سایت */
             @keyframes nexvEnter{from{opacity:.35;} to{opacity:1;}} /* فقط opacity؛ transform روی body باعث می‌شد نوارِ پایین و پس‌زمینه پین نمونن */
@@ -398,7 +398,7 @@ $html    = file_get_contents(__DIR__ . '/site.html');
 $nexv_icon_tags = nexv_favicon_tags();
 /* PWA: نصب روی صفحه‌ی اصلیِ گوشی (برای اعلانِ سفارشِ جدید روی آیفون لازمه) */
 $nexv_icon_tags .= '<link rel="manifest" href="' . esc_url(get_template_directory_uri() . '/api.php?action=manifest') . '">'
-    . '<meta name="theme-color" content="#6a4dff"><meta name="apple-mobile-web-app-capable" content="yes">'
+    . '<meta name="theme-color" content="#9b30ff"><meta name="apple-mobile-web-app-capable" content="yes">'
     . '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="XAPPLE">'
     . '<meta name="apple-mobile-web-app-status-bar-style" content="default">';
 $html = preg_replace('#</head>#i', $nexv_icon_tags . '</head>', $html, 1);
@@ -413,7 +413,7 @@ $home_url = esc_url_raw(home_url('/'));
    و کل اون wrapper با هم sticky می‌شه؛ این‌جوری همیشه دقیقاً بهم چسبیده‌ن،
    بدون نیاز به هیچ اندازه‌گیری جاوااسکریپتی یا مقدار پیکسلِ حدسی. */
 $topbar_enabled = get_theme_mod('nexv_topbar_enabled', true);
-$topbar_bg      = get_theme_mod('nexv_topbar_bg', '#8b6bff');
+$topbar_bg      = get_theme_mod('nexv_topbar_bg', '#b45cff');
 $contact_phone  = get_theme_mod('nexv_contact_phone', '09104750001');
 $contact_wa     = get_theme_mod('nexv_contact_whatsapp', '09104750001');
 $instagram_url  = get_theme_mod('nexv_instagram_url', 'https://www.instagram.com/xapple.shop');
@@ -550,7 +550,7 @@ if (function_exists('is_singular') && is_singular('nexv_product')) {
             'priceUpdated' => $priceUpdated,
             'ts'           => (int) get_post_time('U', true, $pid),
             'variantPrices' => function_exists('nexv_variant_prices') ? nexv_variant_prices($pid) : [],
-            'color' => $color ? $color : '#6a4dff',
+            'color' => $color ? $color : '#9b30ff',
             'ic'    => $ic ? $ic : 'disc',
             'badge' => $badge ? $badge : null,
             'cat'   => $cat_slug,
