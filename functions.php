@@ -4406,3 +4406,49 @@ add_action('edited_term', function () { nexv_pub_cache_clear(); });
 add_action('created_term', function () { nexv_pub_cache_clear(); });
 add_action('delete_term', function () { nexv_pub_cache_clear(); });
 add_action('updated_post_meta', function ($mid, $pid) { if (in_array(get_post_type($pid), ['nexv_product', 'nexv_article'], true)) nexv_pub_cache_clear(); }, 10, 2);
+
+/* =========================================================================
+ * انتقالِ دامنه nexv.ir → xapple.shop (۲۶ آذر ۱۴۰۵، به خواستِ مالک؛ هاستِ قبلی حذف شد و بکاپ روی هاستِ جدید ریخته شد)
+ * اولین درخواست بعد از بالا اومدنِ بکاپ: آدرسِ سایت و همه‌ی nexv.ir های پایگاه‌داده (متنِ نوشته‌ها، guid، متاها، تنظیمات،
+ * متای ترم‌ها) با xapple.shop عوض می‌شن. داده‌ی serialize شده باز و دوباره ساخته می‌شه تا خراب نشه. هیچ چیزی حذف نمی‌شه.
+ * در init با اولویتِ خیلی کم اجرا می‌شه (قبل از ریدایرکتِ canonical به دامنه‌ی قدیمی). نشانه: nexv_domain_move_v1.
+ * ========================================================================= */
+function nexv_domain_swap($v, $from, $to) {
+    if (is_string($v)) {
+        if (strpos($v, $from) === false) return $v;
+        if (is_serialized($v)) { $u = @unserialize($v, ['allowed_classes' => false]); if ($u !== false || $v === 'b:0;') return serialize(nexv_domain_swap($u, $from, $to)); }
+        return str_replace($from, $to, $v);
+    }
+    if (is_array($v)) { $o = []; foreach ($v as $k => $x) $o[nexv_domain_swap($k, $from, $to)] = nexv_domain_swap($x, $from, $to); return $o; }
+    return $v;
+}
+add_action('init', function () {
+    if (get_option('nexv_domain_move_v1')) return;
+    global $wpdb;
+    /* مقدارِ خامِ پایگاه‌داده (اگه WP_HOME در wp-config باشه، get_option مقدارِ واقعی رو نشون نمی‌ده) */
+    $home = (string) $wpdb->get_var("SELECT option_value FROM {$wpdb->options} WHERE option_name = 'home'");
+    if (strpos($home, 'nexv.ir') === false) return;              /* فقط وقتی بکاپِ قدیمی روی دامنه‌ی جدید بالا اومده */
+    @set_time_limit(300);
+    $pairs = [['https://www.nexv.ir', 'https://xapple.shop'], ['http://www.nexv.ir', 'https://xapple.shop'], ['https://nexv.ir', 'https://xapple.shop'],
+              ['http://nexv.ir', 'https://xapple.shop'], ['//www.nexv.ir', '//xapple.shop'], ['//nexv.ir', '//xapple.shop']];
+    $swap = function ($v) use ($pairs) { foreach ($pairs as [$a, $b]) $v = nexv_domain_swap($v, $a, $b); return $v; };
+    $wpdb->query("UPDATE {$wpdb->options} SET option_value = 'https://xapple.shop' WHERE option_name IN ('home','siteurl')");
+    /* نوشته‌ها (محصول، مقاله، برگه، پیوست): متن، خلاصه، guid */
+    foreach ($wpdb->get_results("SELECT ID, post_content, post_excerpt, guid FROM {$wpdb->posts} WHERE post_content LIKE '%nexv.ir%' OR post_excerpt LIKE '%nexv.ir%' OR guid LIKE '%nexv.ir%'") as $r) {
+        $wpdb->update($wpdb->posts, ['post_content' => $swap($r->post_content), 'post_excerpt' => $swap($r->post_excerpt), 'guid' => $swap($r->guid)], ['ID' => $r->ID]);
+    }
+    foreach ([[$wpdb->postmeta, 'meta_id'], [$wpdb->termmeta, 'meta_id'], [$wpdb->usermeta, 'umeta_id']] as [$t, $pk]) {
+        foreach ($wpdb->get_results("SELECT $pk AS id, meta_value FROM $t WHERE meta_value LIKE '%nexv.ir%'") as $r) {
+            $wpdb->update($t, ['meta_value' => $swap($r->meta_value)], [$pk => $r->id]);
+        }
+    }
+    foreach ($wpdb->get_results("SELECT option_id, option_value FROM {$wpdb->options} WHERE option_value LIKE '%nexv.ir%' AND option_name NOT IN ('home','siteurl')") as $r) {
+        $wpdb->update($wpdb->options, ['option_value' => $swap($r->option_value)], ['option_id' => $r->option_id]);
+    }
+    wp_cache_flush();
+    update_option('nexv_domain_move_v1', time(), false);
+    if (function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products', 'categories', 'articles']);
+    /* فایل‌های کشِ عمومی آدرسِ قدیمی دارن: پاک می‌شن تا با آدرسِ جدید ساخته بشن */
+    foreach ((array) glob(WP_CONTENT_DIR . '/uploads/nexv-data/cache/*.json*') as $f) @unlink($f);
+    flush_rewrite_rules(false);
+}, 0);
