@@ -1,6 +1,6 @@
 <?php
 /**
- * NEXV backend — بدون نیاز به هیچ افزونه/درایور خاص PHP (نه SQLite، نه MySQL).
+ * XAPPLE backend — بدون نیاز به هیچ افزونه/درایور خاص PHP (نه SQLite، نه MySQL).
  * فقط از فایل‌های JSON ساده برای ذخیره‌سازی استفاده می‌کنه، پس روی هر هاستی کار می‌کنه.
  *
  * - دیتا در data/db.json نگه داشته می‌شه.
@@ -963,7 +963,7 @@ switch ($action) {
         break;
     }
 
-    /* ---------- خروج: هم حساب NEXV (سمت کاربر با جاوااسکریپت) هم سشن واقعی وردپرس (اگه بریج شده بود) پاک بشه ---------- */
+    /* ---------- خروج: هم حساب XAPPLE (سمت کاربر با جاوااسکریپت) هم سشن واقعی وردپرس (اگه بریج شده بود) پاک بشه ---------- */
     case 'logout': {
         // فقط اگه واقعاً سشنِ وردپرسی وجود داره (یعنی مدیر بوده) وردپرس لود می‌شه
         $hasWpCookie = false;
@@ -1417,7 +1417,7 @@ switch ($action) {
         /* تأییدیه همون لحظه برمی‌گرده؛ ارسال به تک‌تکِ دستگاه‌ها در پس‌زمینه انجام می‌شه و نتیجه‌ش
            در «آخرین ارسال» (push_stats) ثبت می‌شه */
         nexv_respond_and_continue(json_encode(['success' => true, 'queued' => true, 'result' => ['sent' => 0, 'total' => (int) $pc['total'], 'removed' => 0]], JSON_UNESCAPED_UNICODE));
-        nexv_pl_send($DATA_DIR, $v, 'all', ['title' => $title !== '' ? $title : 'NEXV', 'body' => $body, 'url' => $url, 'tag' => 'nexv-news-' . time()], function_exists('nexv_push_subject') ? nexv_push_subject() : 'mailto:admin@nexv.ir');
+        nexv_pl_send($DATA_DIR, $v, 'all', ['title' => $title !== '' ? $title : 'XAPPLE', 'body' => $body, 'url' => $url, 'tag' => 'nexv-news-' . time()], function_exists('nexv_push_subject') ? nexv_push_subject() : 'mailto:admin@xapple.shop');
         exit;
     }
     case 'push_test': {
@@ -1425,7 +1425,7 @@ switch ($action) {
         $v = function_exists('nexv_vapid') ? nexv_vapid() : null;
         if (!$v) json_fail('کلیدِ اعلان روی این هاست ساخته نشد (OpenSSL).', 500);
         $home = function_exists('home_url') ? home_url('/?nexv_admin=orders') : '';
-        $r = nexv_pl_send($DATA_DIR, $v, 'admins', ['title' => '🔔 اعلان آزمایشی NEXV', 'body' => 'اعلان‌های سفارشِ جدید روی این دستگاه فعاله ✅', 'url' => $home, 'tag' => 'nexv-test'], function_exists('nexv_push_subject') ? nexv_push_subject() : 'mailto:admin@nexv.ir');
+        $r = nexv_pl_send($DATA_DIR, $v, 'admins', ['title' => '🔔 اعلان آزمایشی XAPPLE', 'body' => 'اعلان‌های سفارشِ جدید روی این دستگاه فعاله ✅', 'url' => $home, 'tag' => 'nexv-test'], function_exists('nexv_push_subject') ? nexv_push_subject() : 'mailto:admin@xapple.shop');
         echo json_encode(['success' => $r['sent'] > 0, 'result' => $r, 'error' => $r['sent'] > 0 ? null : ($r['total'] ? 'ارسال به سرورِ اعلان ناموفق بود: ' . implode(' | ', $r['errors']) : 'هنوز هیچ دستگاهی برای مدیر ثبت نشده.')], JSON_UNESCAPED_UNICODE);
         break;
     }
@@ -1443,7 +1443,7 @@ switch ($action) {
         nexv_boot_wp();
         header('Content-Type: application/manifest+json; charset=utf-8', true);
         header('Cache-Control: public, max-age=3600');
-        echo json_encode(function_exists('nexv_manifest_data') ? nexv_manifest_data() : ['name' => 'NEXV', 'short_name' => 'NEXV', 'start_url' => '/', 'display' => 'standalone'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        echo json_encode(function_exists('nexv_manifest_data') ? nexv_manifest_data() : ['name' => 'XAPPLE', 'short_name' => 'XAPPLE', 'start_url' => '/', 'display' => 'standalone'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         break;
     }
 

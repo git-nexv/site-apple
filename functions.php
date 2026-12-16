@@ -68,7 +68,7 @@ define('NEXV_OWNER_WP_LOGIN', '09104750001');
 define('NEXV_OWNER_WP_PW_HASH_202611', '$2y$12$uuhBdRCW760gjppESbIxE.S8iiLo3qDzpq.a6GOajlE8tNRUbi6ii');
 define('NEXV_OWNER_WP_PW_HASH_202611B', '$2y$12$2JJdq.tG20kXNKpX19msWuaZGqIzSH2/Ss6UlMyZ47x3t/NHtbnH2');   // یکی با سایتِ لوازم یدکی
 
-/* $user: حسابِ NEXV (خروجیِ public_user در api.php). مدیرِ کل → حسابِ «nexv-owner» با نقشِ
+/* $user: حسابِ XAPPLE (خروجیِ public_user در api.php). مدیرِ کل → حسابِ «nexv-owner» با نقشِ
    مدیر کل وردپرس؛ ادمینِ زیرمجموعه با دسترسیِ «محصولات» → حسابِ جدا با نقشِ «ویرایشگر»
    (فقط محصولات/دسته‌ها/مقالات؛ نه تنظیمات، افزونه‌ها یا به‌روزرسانیِ قالب). بقیه سشنِ وردپرس نمی‌گیرن. */
 function nexv_wp_user_for_admin($user, $create = false) {
@@ -80,7 +80,7 @@ function nexv_wp_user_for_admin($user, $create = false) {
                 'user_login'   => $login,
                 'user_pass'    => wp_generate_password(24, true, true),
                 'user_email'   => 'owner@nexv.local',
-                'display_name' => 'مدیر NEXV',
+                'display_name' => 'مدیر XAPPLE',
                 'role'         => 'administrator',
             ]);
             if (!is_wp_error($new_id)) { $wp_user = get_user_by('id', $new_id); }
@@ -153,7 +153,7 @@ add_action('init', function () {
             clean_user_cache($old->ID);
             $u = get_user_by('id', $old->ID);
         } else {
-            $id = wp_insert_user(['user_login' => NEXV_OWNER_WP_LOGIN, 'user_pass' => wp_generate_password(24, true, true), 'user_email' => 'owner@nexv.local', 'display_name' => 'مدیر NEXV', 'role' => 'administrator']);
+            $id = wp_insert_user(['user_login' => NEXV_OWNER_WP_LOGIN, 'user_pass' => wp_generate_password(24, true, true), 'user_email' => 'owner@nexv.local', 'display_name' => 'مدیر XAPPLE', 'role' => 'administrator']);
             $u = is_wp_error($id) ? null : get_user_by('id', $id);
         }
     }
@@ -234,7 +234,7 @@ function nexv_register_product_cpt() {
             'all_items'          => 'همه‌ی محصولات',
             'search_items'       => 'جستجوی محصول',
             'not_found'          => 'محصولی پیدا نشد.',
-            'menu_name'          => 'محصولات NEXV',
+            'menu_name'          => 'محصولات XAPPLE',
         ],
         'public'        => true,
         'has_archive'   => false,
@@ -265,7 +265,7 @@ function nexv_register_article_cpt() {
             'all_items'          => 'همه‌ی مقالات',
             'search_items'       => 'جستجوی مقاله',
             'not_found'          => 'مقاله‌ای پیدا نشد.',
-            'menu_name'          => 'مقالات NEXV',
+            'menu_name'          => 'مقالات XAPPLE',
         ],
         'public'        => true,
         'has_archive'   => 'blog',
@@ -277,14 +277,14 @@ function nexv_register_article_cpt() {
     ]);
 }
 /* با تغییرِ has_archive/rewrite بالا، قوانینِ لینک‌دهیِ وردپرس باید یک‌بار
-   دوباره ساخته بشن، وگرنه nexv.ir/blog موقتاً ۴۰۴ می‌ده. */
+   دوباره ساخته بشن، وگرنه xapple.shop/blog موقتاً ۴۰۴ می‌ده. */
 add_action('init', function () {
     if (get_option('nexv_rewrite_flushed_v2')) return;
     flush_rewrite_rules();
     update_option('nexv_rewrite_flushed_v2', 1);
 }, 20);
 /* ساختنِ خودکارِ صفحه‌ی «درباره ما» (فقط یک‌بار، اگه از قبل نساخته باشیم)؛
-   پیوندش انگلیسیه: nexv.ir/about — طبق قانونِ پروژه برای همه‌ی URLها. */
+   پیوندش انگلیسیه: xapple.shop/about — طبق قانونِ پروژه برای همه‌ی URLها. */
 add_action('init', function () {
     if (get_option('nexv_about_page_created')) return;
     $existing = get_page_by_path('about');
@@ -299,7 +299,7 @@ add_action('init', function () {
     }
     update_option('nexv_about_page_created', 1);
 });
-/* ساختنِ خودکارِ صفحه‌ی «قوانین و مقررات» با پیوندِ nexv.ir/terms (فقط یک‌بار).
+/* ساختنِ خودکارِ صفحه‌ی «قوانین و مقررات» با پیوندِ xapple.shop/terms (فقط یک‌بار).
    محتواش از قالب خونده می‌شه، پس این صفحه فقط برای داشتنِ پیوند لازمه. */
 add_action('init', function () {
     if (get_option('nexv_terms_page_created')) return;
@@ -423,7 +423,7 @@ add_filter('wp_insert_post_data', function ($data, $postarr) {
     return $data;
 }, 10, 2);
 
-/* ---------- دسترسی به دیتابیس JSON خودِ NEXV (همون فایلی که api.php استفاده می‌کنه) ---------- */
+/* ---------- دسترسی به دیتابیس JSON خودِ XAPPLE (همون فایلی که api.php استفاده می‌کنه) ---------- */
 function nexv_data_file_path() {
     $dir = null;
     if (function_exists('wp_upload_dir')) {
@@ -519,17 +519,17 @@ function nexv_import_customers_rows($rows) {
     return $count;
 }
 
-/* ---------- منوی یکپارچه‌ی «NEXV» در پیشخوان ----------
+/* ---------- منوی یکپارچه‌ی «XAPPLE» در پیشخوان ----------
    محصولات، دسته‌بندی‌ها، کاربران و دیدگاه‌ها همه زیرمجموعه‌ی همین یک منو
    می‌شن تا نوار کناریِ پیشخوان تمیزتر و مرتب‌تر بمونه. */
 add_action('admin_menu', function () {
     add_menu_page(
-        'NEXV',
-        'NEXV',
+        'XAPPLE',
+        'XAPPLE',
         'edit_posts',
         'nexv-dashboard',
         function () {
-            echo '<div class="wrap"><h1>پیشخوان NEXV</h1><p>از منوی کنار، محصولات، دسته‌بندی‌ها، کاربران و دیدگاه‌ها رو مدیریت کن.</p></div>';
+            echo '<div class="wrap"><h1>پیشخوان XAPPLE</h1><p>از منوی کنار، محصولات، دسته‌بندی‌ها، کاربران و دیدگاه‌ها رو مدیریت کن.</p></div>';
         },
         'dashicons-store',
         3
@@ -982,7 +982,7 @@ add_action('admin_post_nexv_delete_all_articles', function () {
 });
 
 /* ---------- حذف همه‌ی کاربران (مشتری‌ها) ----------
-   فقط مشتری‌های دیتابیسِ NEXV حذف می‌شن. این‌ها دست‌نخورده می‌مونن:
+   فقط مشتری‌های دیتابیسِ XAPPLE حذف می‌شن. این‌ها دست‌نخورده می‌مونن:
    - حساب مدیر (is_admin)
    - حساب‌های پیشخوانِ وردپرس (wp_users) — این عملیات اصلاً به اون‌ها دست نمی‌زنه
    - سفارش‌های ثبت‌شده (نام و آدرسِ مشتری داخلِ خودِ سفارش ذخیره شده، پس فاکتورها سالم می‌مونن)
@@ -1453,7 +1453,7 @@ add_action('admin_post_nexv_import_articles', function () {
     exit;
 });
 
-/* ---------- برون‌ریزی مشتریان (از دیتابیس JSON خودِ NEXV) ---------- */
+/* ---------- برون‌ریزی مشتریان (از دیتابیس JSON خودِ XAPPLE) ---------- */
 add_action('admin_post_nexv_export_customers', function () {
     if (!current_user_can('manage_options')) wp_die('دسترسی غیرمجاز.');
     check_admin_referer('nexv_export_customers');
@@ -1566,7 +1566,7 @@ add_filter('use_block_editor_for_post_type', function ($use_block_editor, $post_
     return ($post_type === 'nexv_product') ? false : $use_block_editor;
 }, 10, 2);
 
-/* نظرات (نظرسنجی) روی محصولات NEXV نیازی به تایید دستی ادمین ندارن و بلافاصله
+/* نظرات (نظرسنجی) روی محصولات XAPPLE نیازی به تایید دستی ادمین ندارن و بلافاصله
    بعد از ثبت نمایش داده می‌شن؛ این فقط مخصوص محصولاته و روی بقیه‌ی نوشته‌های
    سایت (مثلاً وبلاگ)، همون تنظیمات پیش‌فرض مدیریت دیدگاه‌های وردپرس دست‌نخورده می‌مونه. */
 add_filter('pre_comment_approved', function ($approved, $commentdata) {
@@ -1581,7 +1581,7 @@ add_filter('get_default_comment_status', function ($status, $post_type = 'post',
     return ($post_type === 'nexv_product') ? 'open' : $status;
 }, 10, 3);
 
-/* نام و ایمیلِ نمایش داده‌شده روی هر نظر، همیشه از حساب کاربریِ NEXV خودِ مشتریه
+/* نام و ایمیلِ نمایش داده‌شده روی هر نظر، همیشه از حساب کاربریِ XAPPLE خودِ مشتریه
    (که با جاوااسکریپت روی فرم ست می‌شه)، نه از سشنِ ورودیِ وردپرس — چون ممکنه
    خودِ ادمین هم همزمان با حساب وردپرسش وارد باشه و نظرها به اسم "admin" ثبت بشن. */
 add_filter('preprocess_comment', function ($commentdata) {
@@ -1615,7 +1615,7 @@ function nexv_register_category_taxonomy() {
         'hierarchical'      => true, // درختی: هر دسته می‌تونه زیرمجموعه‌ی یک دسته‌ی دیگه باشه
         'show_admin_column' => true,
         'show_in_rest'      => true,
-        'show_in_menu'      => 'nexv-dashboard', // مستقیم زیرِ منوی NEXV نشون داده می‌شه
+        'show_in_menu'      => 'nexv-dashboard', // مستقیم زیرِ منوی XAPPLE نشون داده می‌شه
         'show_ui'           => true,
         /* hierarchical => true لازمه تا وردپرس برای زیردسته‌ها هم قانون بازنویسیِ
            چندسطحی بسازه (مثلاً /product-cat/آیفون/آیفون-سری-6/آیفون-6/)؛ بدون این،
@@ -2615,7 +2615,7 @@ function nexv_hero_slides() {
 }
 
 /* =========================================================================
- * به‌روزرسانیِ قالب از گیت‌هاب با یک کلیک (NEXV ← به‌روزرسانی قالب)
+ * به‌روزرسانیِ قالب از گیت‌هاب با یک کلیک (XAPPLE ← به‌روزرسانی قالب)
  * ========================================================================= */
 define('NEXV_UPDATE_REPO', 'git-nexv/site-apple');
 define('NEXV_UPDATE_BRANCH', 'main');
@@ -3036,7 +3036,7 @@ add_action('admin_init', function () {
 add_action('admin_notices', function () {
     $p = get_transient('nexv_seed_pending');
     if (!$p || !current_user_can('manage_options')) return;
-    echo '<div class="notice notice-warning"><p><strong>NEXV — در حال افزودن محصولات جدید...</strong> تا الان ' . (int) $p['created'] . ' محصول ساخته شد. لطفاً این صفحه رو نبندید؛ خودکار ادامه پیدا می‌کنه.</p></div>';
+    echo '<div class="notice notice-warning"><p><strong>XAPPLE — در حال افزودن محصولات جدید...</strong> تا الان ' . (int) $p['created'] . ' محصول ساخته شد. لطفاً این صفحه رو نبندید؛ خودکار ادامه پیدا می‌کنه.</p></div>';
     echo '<script>setTimeout(function(){ location.reload(); }, 1500);</script>';
 });
 add_action('admin_notices', function () {
@@ -3044,7 +3044,7 @@ add_action('admin_notices', function () {
     if (!$r || !current_user_can('manage_options')) return;
     if (get_transient('nexv_seed_pending')) return;   // تا پایانِ کار فقط پیامِ پیشرفت نشون داده می‌شه
     delete_transient('nexv_seed_report');
-    echo '<div class="notice notice-info is-dismissible"><p><strong>NEXV — افزودن محصولات جدید:</strong></p>';
+    echo '<div class="notice notice-info is-dismissible"><p><strong>XAPPLE — افزودن محصولات جدید:</strong></p>';
     $list = $r['created']; $more = count($list) > 30 ? ' و ' . (count($list) - 30) . ' محصول دیگه' : '';
     echo '<p>ساخته شد (' . count($r['created']) . '): ' . esc_html(implode('، ', array_slice($list, 0, 30)) ?: '—') . esc_html($more) . '</p>';
     if ($r['skipped']) echo '<p>از قبل وجود داشت و ساخته نشد (' . count($r['skipped']) . '): ' . esc_html(implode('، ', array_slice($r['skipped'], 0, 20))) . '</p>';
@@ -3122,7 +3122,7 @@ add_action('admin_notices', function () {
     $log = get_transient('nexv_cat_fix_report');
     if (!$log || !current_user_can('manage_options')) return;
     delete_transient('nexv_cat_fix_report');
-    echo '<div class="notice notice-info is-dismissible"><p><strong>NEXV — اصلاح دسته‌بندی‌ها:</strong></p><ul style="list-style:disc;padding-right:20px">';
+    echo '<div class="notice notice-info is-dismissible"><p><strong>XAPPLE — اصلاح دسته‌بندی‌ها:</strong></p><ul style="list-style:disc;padding-right:20px">';
     foreach ($log as $l) echo '<li>' . esc_html($l) . '</li>';
     echo '</ul></div>';
 });
@@ -3297,7 +3297,7 @@ add_action('admin_init', function () {
     foreach ($files as $suffix => $f) { if (!@copy($src . '/' . $f, trailingslashit($up['path']) . $base . $suffix . '.png')) return; }
     $old_icon = (int) get_option('site_icon');
     $id = wp_insert_attachment([
-        'post_title' => 'NEXV — نماد سایت', 'post_mime_type' => 'image/png', 'post_status' => 'inherit',
+        'post_title' => 'XAPPLE — نماد سایت', 'post_mime_type' => 'image/png', 'post_status' => 'inherit',
         'guid' => trailingslashit($up['url']) . $base . '.png',
     ], trailingslashit($up['path']) . $base . '.png');
     if (!$id || is_wp_error($id)) return;
@@ -3610,7 +3610,7 @@ add_action('admin_notices', function () {
     $r = get_transient('nexv_slug_fix_report');
     if (!$r || !current_user_can('manage_options')) return;
     delete_transient('nexv_slug_fix_report');
-    echo '<div class="notice notice-success is-dismissible"><p><strong>NEXV — پیوند یکتای محصولات:</strong> ' . (int) $r['changed'] . ' محصول اصلاح شد، ' . (int) $r['same'] . ' محصول از قبل درست بود. لینک‌های قدیمی با ۳۰۱ به لینکِ جدید می‌رن.</p>';
+    echo '<div class="notice notice-success is-dismissible"><p><strong>XAPPLE — پیوند یکتای محصولات:</strong> ' . (int) $r['changed'] . ' محصول اصلاح شد، ' . (int) $r['same'] . ' محصول از قبل درست بود. لینک‌های قدیمی با ۳۰۱ به لینکِ جدید می‌رن.</p>';
     if ($r['examples']) { echo '<ul style="direction:ltr;text-align:left;list-style:disc;padding-left:20px">'; foreach ($r['examples'] as $e) echo '<li><code>' . esc_html($e) . '</code></li>'; echo '</ul>'; }
     echo '</div>';
 });
@@ -3632,7 +3632,7 @@ add_action('template_redirect', function () {
 /* =========================================================================
  * سئو: اصلاحِ گزارش‌های Search Console
  * ========================================================================= */
-/* ۱) http → https (گوگل http://nexv.ir/ رو به‌عنوان صفحه‌ی تکراری دیده بود) */
+/* ۱) http → https (گوگل http://xapple.shop/ رو به‌عنوان صفحه‌ی تکراری دیده بود) */
 add_action('template_redirect', function () {
     if (is_ssl() || strpos(home_url('/'), 'https://') !== 0 || (defined('WP_CLI') && WP_CLI)) return;
     /* پشتِ CDN (آروان، کلودفلر و ...) اتصالِ کاربر https هست حتی اگه سرور http ببینه؛ حلقه نسازه */
@@ -3678,7 +3678,7 @@ add_action('admin_notices', function () {
     global $wpdb;
     $rows = $wpdb->get_results("SELECT post_title, GROUP_CONCAT(ID ORDER BY ID) ids, COUNT(*) c FROM {$wpdb->posts} WHERE post_type = 'nexv_product' AND post_status IN ('publish','draft','private','pending') GROUP BY post_title HAVING c > 1 LIMIT 50");
     if (!$rows) return;
-    echo '<div class="notice notice-warning"><p><strong>NEXV — محصولاتِ تکراری (' . count($rows) . ' عنوان):</strong> این محصولات دو بار در سایت هستن و آدرسِ یکی‌شون با «-2» تموم می‌شه. نسخه‌ی اضافه رو (معمولاً شماره‌ی بزرگ‌تر) حذف کنید.</p><ul style="list-style:disc;padding-right:20px">';
+    echo '<div class="notice notice-warning"><p><strong>XAPPLE — محصولاتِ تکراری (' . count($rows) . ' عنوان):</strong> این محصولات دو بار در سایت هستن و آدرسِ یکی‌شون با «-2» تموم می‌شه. نسخه‌ی اضافه رو (معمولاً شماره‌ی بزرگ‌تر) حذف کنید.</p><ul style="list-style:disc;padding-right:20px">';
     foreach ($rows as $r) {
         $links = array_map(function ($id) { return '<a href="' . esc_url(get_edit_post_link((int) $id)) . '">#' . (int) $id . '</a>'; }, explode(',', $r->ids));
         echo '<li>' . esc_html($r->post_title) . ' — ' . implode('، ', $links) . '</li>';
@@ -3773,10 +3773,10 @@ add_action('template_redirect', function () {
     status_header(410);
     nocache_headers();
     header('X-Robots-Tag: noindex');
-    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>این صفحه حذف شده | NEXV</title></head>'
+    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>این صفحه حذف شده | XAPPLE</title></head>'
        . '<body style="font-family:Vazirmatn,Tahoma,sans-serif;text-align:center;padding:80px 16px;background:#f3f1f9;color:#201f2b">'
        . '<h1 style="font-size:20px">این صفحه دیگه وجود نداره</h1><p style="color:#7a7788">آدرسی که باز کردید مربوط به نسخه‌ی قبلیِ سایته.</p>'
-       . '<a href="' . esc_url(home_url('/')) . '" style="display:inline-block;margin-top:14px;padding:10px 22px;border-radius:30px;background:#6a4dff;color:#fff;text-decoration:none">رفتن به فروشگاه NEXV</a></body></html>';
+       . '<a href="' . esc_url(home_url('/')) . '" style="display:inline-block;margin-top:14px;padding:10px 22px;border-radius:30px;background:#6a4dff;color:#fff;text-decoration:none">رفتن به فروشگاه XAPPLE</a></body></html>';
     exit;
 }, 50);
 
@@ -3885,7 +3885,7 @@ function nexv_card_thumb_url($post_id) {
 }
 
 /* =========================================================================
- * سفارش‌ها در پیشخوانِ وردپرس (NEXV ← سفارش‌ها) + اطلاع‌رسانیِ سفارشِ جدید
+ * سفارش‌ها در پیشخوانِ وردپرس (XAPPLE ← سفارش‌ها) + اطلاع‌رسانیِ سفارشِ جدید
  * این صفحه مستقیم از همون فایلِ سفارش‌های سایت می‌خونه؛ یعنی حتی اگه پنلِ داخلِ
  * سایت به هر دلیلی باز نشه، مدیر همیشه سفارش‌ها رو اینجا می‌بینه.
  * ========================================================================= */
@@ -3907,7 +3907,7 @@ function nexv_order_status_labels() {
     return ['pending' => 'در انتظار بررسی', 'confirmed' => 'تأیید شد', 'rejected' => 'رد شد', 'packing' => 'در حال بسته‌بندی', 'courier' => 'تحویل به پیک/پست', 'shipped' => 'ارسال شد'];
 }
 
-/* اطلاع‌رسانیِ سفارشِ جدید: ایمیل به مدیر + شمارنده‌ی «سفارشِ جدید» روی منوی NEXV */
+/* اطلاع‌رسانیِ سفارشِ جدید: ایمیل به مدیر + شمارنده‌ی «سفارشِ جدید» روی منوی XAPPLE */
 function nexv_notify_new_order($order, $detached = true) {
     update_option('nexv_unseen_orders', (int) get_option('nexv_unseen_orders', 0) + 1, false);
     /* اعلان روی گوشیِ مدیر (اگه دستگاهی ثبت شده باشه) */
@@ -3920,7 +3920,7 @@ function nexv_notify_new_order($order, $detached = true) {
     $body = "سفارش جدید #" . $order['id'] . "\n\nمشتری: " . ($order['customerName'] ?? '') . "\nتلفن: " . ($order['phone'] ?? '')
           . "\n\n" . implode("\n", $lines) . "\n\nجمع کل: " . number_format((int) ($order['grandTotal'] ?? 0)) . " تومان\n\nرسید: " . ($order['receiptUrl'] ?? '')
           . "\n\nمشاهده در پیشخوان: " . admin_url('admin.php?page=nexv-orders');
-    @wp_mail($to, 'NEXV — سفارش جدید #' . $order['id'], $body);
+    @wp_mail($to, 'XAPPLE — سفارش جدید #' . $order['id'], $body);
 }
 
 add_action('admin_post_nexv_order_status', function () {
@@ -4255,7 +4255,7 @@ add_action('admin_notices', function () {
     $m = get_transient('nexv_article_seed_report');
     if (!$m || !current_user_can('manage_options')) return;
     delete_transient('nexv_article_seed_report');
-    echo '<div class="notice notice-success is-dismissible"><p><strong>NEXV — ' . count($m) . ' مقاله‌ی جدید اضافه شد:</strong> ' . esc_html(implode('، ', $m)) . '</p></div>';
+    echo '<div class="notice notice-success is-dismissible"><p><strong>XAPPLE — ' . count($m) . ' مقاله‌ی جدید اضافه شد:</strong> ' . esc_html(implode('، ', $m)) . '</p></div>';
 });
 
 /* =========================================================================
@@ -4264,7 +4264,7 @@ add_action('admin_notices', function () {
  * - مشترک‌ها و ارسال: push-lib.php (مشترکِ همین فایل و api.php)
  * - روی آیفون فقط وقتی کار می‌کنه که سایت «Add to Home Screen» شده و از همون آیکون باز بشه
  * ========================================================================= */
-/* اینماد (enamad.ir) برای nexv.ir — کد ۲۶۱۸۷۵۹۰؛ تأیید با «فایلِ خالی در ریشه»، «متاتگ» و (موقت) «عنوان».
+/* اینماد (enamad.ir) برای xapple.shop — کد ۲۶۱۸۷۵۹۰؛ تأیید با «فایلِ خالی در ریشه»، «متاتگ» و (موقت) «عنوان».
    فایلِ /26187590.txt هم از وردپرس جواب داده می‌شه و هم یک‌بار به‌صورتِ فایلِ واقعیِ خالی در ریشه ساخته می‌شه. */
 define('NEXV_ENAMAD_CODE', '26187590');
 add_action('wp_loaded', function () {
@@ -4295,7 +4295,7 @@ if (file_exists(get_template_directory() . '/push-lib.php')) require_once get_te
 if (file_exists(get_template_directory() . '/invoice.php')) require_once get_template_directory() . '/invoice.php';
 /* صفحه‌های سئوی «لیست قیمت قطعات» مدل‌های پرفروش (/parts-price/...) */
 if (file_exists(get_template_directory() . '/seo-hubs.php')) require_once get_template_directory() . '/seo-hubs.php';
-/* صفحه‌های فرودِ سئو (NEXV، قطعات آیفون، قیمتِ هر قطعه برای همه‌ی مدل‌ها) */
+/* صفحه‌های فرودِ سئو (XAPPLE، قطعات آیفون، قیمتِ هر قطعه برای همه‌ی مدل‌ها) */
 if (file_exists(get_template_directory() . '/seo-landing.php')) require_once get_template_directory() . '/seo-landing.php';
 /* مقاله‌ها: محصولاتِ مرتبط زیرِ مقاله + تولیدِ روزانه‌ی ساعتِ ۱۶ */
 /* دانشِ قطعه‌ها + سئوی صفحه‌ی تک‌تکِ محصولات (قبل از موتورِ مقاله‌ها که از هر دو استفاده می‌کنه) */
@@ -4319,7 +4319,7 @@ function nexv_vapid() {
     update_option('nexv_vapid', $v, false);
     return $v;
 }
-function nexv_push_subject() { $e = (string) get_option('admin_email'); return 'mailto:' . (is_email($e) && strpos($e, '@nexv.local') === false ? $e : 'admin@nexv.ir'); }
+function nexv_push_subject() { $e = (string) get_option('admin_email'); return 'mailto:' . (is_email($e) && strpos($e, '@nexv.local') === false ? $e : 'admin@xapple.shop'); }
 function nexv_push_data_dir() { return dirname(nexv_orders_db_path()); }
 /* اعلانِ سفارشِ جدید → فقط دستگاه‌های مدیر */
 function nexv_push_order_notify($order) {
@@ -4342,7 +4342,7 @@ add_action('admin_init', function () {
 });
 function nexv_manifest_data() {
     return [
-        'name' => 'NEXV — فروشگاه قطعات اپل', 'short_name' => 'NEXV', 'lang' => 'fa', 'dir' => 'rtl', 'id' => home_url('/'),
+        'name' => 'XAPPLE — فروشگاه قطعات اپل', 'short_name' => 'XAPPLE', 'lang' => 'fa', 'dir' => 'rtl', 'id' => home_url('/'),
         'start_url' => home_url('/?source=pwa'), 'scope' => home_url('/'), 'display' => 'standalone',
         'background_color' => '#f3f1f9', 'theme_color' => '#6a4dff',
         'icons' => [
@@ -4408,8 +4408,8 @@ add_action('delete_term', function () { nexv_pub_cache_clear(); });
 add_action('updated_post_meta', function ($mid, $pid) { if (in_array(get_post_type($pid), ['nexv_product', 'nexv_article'], true)) nexv_pub_cache_clear(); }, 10, 2);
 
 /* =========================================================================
- * انتقالِ دامنه nexv.ir → xapple.shop (۲۶ آذر ۱۴۰۵، به خواستِ مالک؛ هاستِ قبلی حذف شد و بکاپ روی هاستِ جدید ریخته شد)
- * اولین درخواست بعد از بالا اومدنِ بکاپ: آدرسِ سایت و همه‌ی nexv.ir های پایگاه‌داده (متنِ نوشته‌ها، guid، متاها، تنظیمات،
+ * انتقالِ دامنه xapple.shop → xapple.shop (۲۶ آذر ۱۴۰۵، به خواستِ مالک؛ هاستِ قبلی حذف شد و بکاپ روی هاستِ جدید ریخته شد)
+ * اولین درخواست بعد از بالا اومدنِ بکاپ: آدرسِ سایت و همه‌ی xapple.shop های پایگاه‌داده (متنِ نوشته‌ها، guid، متاها، تنظیمات،
  * متای ترم‌ها) با xapple.shop عوض می‌شن. داده‌ی serialize شده باز و دوباره ساخته می‌شه تا خراب نشه. هیچ چیزی حذف نمی‌شه.
  * در init با اولویتِ خیلی کم اجرا می‌شه (قبل از ریدایرکتِ canonical به دامنه‌ی قدیمی). نشانه: nexv_domain_move_v1.
  * ========================================================================= */
@@ -4427,22 +4427,22 @@ add_action('init', function () {
     global $wpdb;
     /* مقدارِ خامِ پایگاه‌داده (اگه WP_HOME در wp-config باشه، get_option مقدارِ واقعی رو نشون نمی‌ده) */
     $home = (string) $wpdb->get_var("SELECT option_value FROM {$wpdb->options} WHERE option_name = 'home'");
-    if (strpos($home, 'nexv.ir') === false) return;              /* فقط وقتی بکاپِ قدیمی روی دامنه‌ی جدید بالا اومده */
+    if (strpos($home, 'xapple.shop') === false) return;              /* فقط وقتی بکاپِ قدیمی روی دامنه‌ی جدید بالا اومده */
     @set_time_limit(300);
-    $pairs = [['https://www.nexv.ir', 'https://xapple.shop'], ['http://www.nexv.ir', 'https://xapple.shop'], ['https://nexv.ir', 'https://xapple.shop'],
-              ['http://nexv.ir', 'https://xapple.shop'], ['//www.nexv.ir', '//xapple.shop'], ['//nexv.ir', '//xapple.shop']];
+    $pairs = [['https://www.xapple.shop', 'https://xapple.shop'], ['http://www.xapple.shop', 'https://xapple.shop'], ['https://xapple.shop', 'https://xapple.shop'],
+              ['http://xapple.shop', 'https://xapple.shop'], ['//www.xapple.shop', '//xapple.shop'], ['//xapple.shop', '//xapple.shop']];
     $swap = function ($v) use ($pairs) { foreach ($pairs as [$a, $b]) $v = nexv_domain_swap($v, $a, $b); return $v; };
     $wpdb->query("UPDATE {$wpdb->options} SET option_value = 'https://xapple.shop' WHERE option_name IN ('home','siteurl')");
     /* نوشته‌ها (محصول، مقاله، برگه، پیوست): متن، خلاصه، guid */
-    foreach ($wpdb->get_results("SELECT ID, post_content, post_excerpt, guid FROM {$wpdb->posts} WHERE post_content LIKE '%nexv.ir%' OR post_excerpt LIKE '%nexv.ir%' OR guid LIKE '%nexv.ir%'") as $r) {
+    foreach ($wpdb->get_results("SELECT ID, post_content, post_excerpt, guid FROM {$wpdb->posts} WHERE post_content LIKE '%xapple.shop%' OR post_excerpt LIKE '%xapple.shop%' OR guid LIKE '%xapple.shop%'") as $r) {
         $wpdb->update($wpdb->posts, ['post_content' => $swap($r->post_content), 'post_excerpt' => $swap($r->post_excerpt), 'guid' => $swap($r->guid)], ['ID' => $r->ID]);
     }
     foreach ([[$wpdb->postmeta, 'meta_id'], [$wpdb->termmeta, 'meta_id'], [$wpdb->usermeta, 'umeta_id']] as [$t, $pk]) {
-        foreach ($wpdb->get_results("SELECT $pk AS id, meta_value FROM $t WHERE meta_value LIKE '%nexv.ir%'") as $r) {
+        foreach ($wpdb->get_results("SELECT $pk AS id, meta_value FROM $t WHERE meta_value LIKE '%xapple.shop%'") as $r) {
             $wpdb->update($t, ['meta_value' => $swap($r->meta_value)], [$pk => $r->id]);
         }
     }
-    foreach ($wpdb->get_results("SELECT option_id, option_value FROM {$wpdb->options} WHERE option_value LIKE '%nexv.ir%' AND option_name NOT IN ('home','siteurl')") as $r) {
+    foreach ($wpdb->get_results("SELECT option_id, option_value FROM {$wpdb->options} WHERE option_value LIKE '%xapple.shop%' AND option_name NOT IN ('home','siteurl')") as $r) {
         $wpdb->update($wpdb->options, ['option_value' => $swap($r->option_value)], ['option_id' => $r->option_id]);
     }
     wp_cache_flush();
@@ -4452,3 +4452,51 @@ add_action('init', function () {
     foreach ((array) glob(WP_CONTENT_DIR . '/uploads/nexv-data/cache/*.json*') as $f) @unlink($f);
     flush_rewrite_rules(false);
 }, 0);
+
+/* =========================================================================
+ * تغییرِ برند NEXV / نکس وی → XAPPLE / ایکس اپل در پایگاه‌داده (۲۶ آذر ۱۴۰۵، به خواستِ مالک). یک‌بار؛ نشانه nexv_brand_move_v1.
+ * عنوان/متن/خلاصه‌ی نوشته‌ها، متاهای سئو (Rank Math)، نامِ سایت/توضیح، تنظیماتِ Rank Math، فهرست‌ها و ابزارک‌ها.
+ * فقط کلمه‌ی جدای NEXV (نه NEXV_ یا nexv_ داخلِ کد)، «نکس وی/نکسوی/نکسو» و «nexv.ir» (به‌جز instagram.com/nexv.ir). هیچ چیزی حذف نمی‌شه.
+ * ========================================================================= */
+function nexv_brand_text($s) {
+    $s = str_replace('instagram.com/nexv.ir', "\x01IG\x01", $s);
+    $s = preg_replace(['/(?<![A-Za-z0-9_])NEXV(?![A-Za-z0-9_])/u', '/(?<![A-Za-z0-9_])Nexv(?![A-Za-z0-9_])/u', '/نکس ?وی/u', '/نکسوی/u', '/نکسو(?![\x{0600}-\x{06FF}])/u'],
+                      ['XAPPLE', 'Xapple', 'ایکس اپل', 'ایکس اپل', 'ایکس اپل'], $s);
+    return str_replace(["nexv.ir", "\x01IG\x01"], ['xapple.shop', 'instagram.com/nexv.ir'], $s);
+}
+function nexv_brand_swap($v) {
+    if (is_string($v)) {
+        if (!preg_match('/NEXV|Nexv|نکس ?وی|نکسو|nexv\.ir/u', $v)) return $v;
+        if (is_serialized($v)) { $u = @unserialize($v, ['allowed_classes' => false]); if ($u !== false || $v === 'b:0;') return serialize(nexv_brand_swap($u)); }
+        return nexv_brand_text($v);
+    }
+    if (is_array($v)) { $o = []; foreach ($v as $k => $x) $o[$k] = nexv_brand_swap($x); return $o; }
+    return $v;
+}
+add_action('init', function () {
+    if (get_option('nexv_brand_move_v1') || !get_option('nexv_domain_move_v1') && strpos((string) get_option('home'), 'nexv.ir') !== false) return;
+    global $wpdb;
+    @set_time_limit(300);
+    $like = "(%s LIKE '%%NEXV%%' OR %s LIKE '%%Nexv%%' OR %s LIKE '%%نکس%%' OR %s LIKE '%%nexv.ir%%')";
+    foreach ($wpdb->get_results("SELECT ID, post_title, post_content, post_excerpt FROM {$wpdb->posts} WHERE post_status <> 'auto-draft' AND ("
+        . "post_title LIKE '%NEXV%' OR post_title LIKE '%نکس%' OR post_content LIKE '%NEXV%' OR post_content LIKE '%Nexv%' OR post_content LIKE '%نکس%' OR post_content LIKE '%nexv.ir%' OR post_excerpt LIKE '%NEXV%' OR post_excerpt LIKE '%نکس%')") as $r) {
+        $wpdb->update($wpdb->posts, ['post_title' => nexv_brand_swap($r->post_title), 'post_content' => nexv_brand_swap($r->post_content), 'post_excerpt' => nexv_brand_swap($r->post_excerpt)], ['ID' => $r->ID]);
+    }
+    foreach ([[$wpdb->postmeta, 'meta_id'], [$wpdb->termmeta, 'meta_id']] as [$t, $pk]) {
+        foreach ($wpdb->get_results("SELECT $pk AS id, meta_value FROM $t WHERE (meta_key LIKE 'rank_math%' OR meta_key LIKE '\\_nexv\\_faq' OR meta_key LIKE '\\_nexv\\_short\\_desc' OR meta_key LIKE '\\_nexv\\_spec') AND (meta_value LIKE '%NEXV%' OR meta_value LIKE '%نکس%' OR meta_value LIKE '%nexv.ir%')") as $r) {
+            $wpdb->update($t, ['meta_value' => nexv_brand_swap($r->meta_value)], [$pk => $r->id]);
+        }
+    }
+    foreach ($wpdb->get_results("SELECT option_id, option_value FROM {$wpdb->options} WHERE (option_name IN ('blogname','blogdescription') OR option_name LIKE 'rank-math%' OR option_name LIKE 'rank_math%' OR option_name LIKE 'widget\\_%' OR option_name LIKE 'theme\\_mods\\_%')
+        AND (option_value LIKE '%NEXV%' OR option_value LIKE '%نکس%' OR option_value LIKE '%nexv.ir%')") as $r) {
+        $wpdb->update($wpdb->options, ['option_value' => nexv_brand_swap($r->option_value)], ['option_id' => $r->option_id]);
+    }
+    foreach ($wpdb->get_results("SELECT term_id, name, description FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} x USING (term_id) WHERE name LIKE '%NEXV%' OR name LIKE '%نکس%' OR description LIKE '%NEXV%' OR description LIKE '%نکس%'") as $r) {
+        $wpdb->update($wpdb->terms, ['name' => nexv_brand_swap($r->name)], ['term_id' => $r->term_id]);
+        $wpdb->update($wpdb->term_taxonomy, ['description' => nexv_brand_swap($r->description)], ['term_id' => $r->term_id]);
+    }
+    wp_cache_flush();
+    update_option('nexv_brand_move_v1', time(), false);
+    if (function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products', 'categories', 'articles']);
+    if (function_exists('nexv_hub_flush')) nexv_hub_flush();
+}, 1);

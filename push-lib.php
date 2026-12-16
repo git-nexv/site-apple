@@ -1,6 +1,6 @@
 <?php
 /**
- * NEXV — اعلان‌های وب (Web Push) بدونِ هیچ کتابخونه یا سرویسِ بیرونی.
+ * XAPPLE — اعلان‌های وب (Web Push) بدونِ هیچ کتابخونه یا سرویسِ بیرونی.
  *
  * - هم api.php (بدونِ وردپرس) و هم functions.php این فایل رو بارگذاری می‌کنن.
  * - مشترک‌ها (مشتری‌ها و دستگاه‌های مدیر) در nexv-data/push/state.json نگه داشته می‌شن.
@@ -181,9 +181,9 @@ function nexv_pl_http_many(array $reqs, $concurrency = 24) {
 
 /* یک پیام می‌سازه، در صفِ پیام‌ها نگه می‌داره (برای حالتِ بدونِ رمزنگاری) و برای
    همه‌ی دستگاه‌های مقصد می‌فرسته. $to: all | customers | admins */
-function nexv_pl_send($dataDir, $vapid, $to, array $msg, $subject = 'mailto:admin@nexv.ir') {
+function nexv_pl_send($dataDir, $vapid, $to, array $msg, $subject = 'mailto:admin@xapple.shop') {
     $msg = [
-        'title' => mb_substr(trim((string) ($msg['title'] ?? 'NEXV')), 0, 80, 'UTF-8') ?: 'NEXV',
+        'title' => mb_substr(trim((string) ($msg['title'] ?? 'XAPPLE')), 0, 80, 'UTF-8') ?: 'XAPPLE',
         'body'  => mb_substr(trim((string) ($msg['body'] ?? '')), 0, 600, 'UTF-8'),
         'url'   => (string) ($msg['url'] ?? ''),
         'tag'   => (string) ($msg['tag'] ?? ('nexv-' . time())),
@@ -235,7 +235,7 @@ function nexv_pl_pull($dataDir, $endpoint) {
 /* ---------- سرویس‌ورکر ---------- */
 function nexv_pl_sw_js() {
     return <<<'JS'
-/* NEXV service worker — فقط برای اعلان‌ها؛ هیچ درخواستی از سایت رو کش یا دست‌کاری نمی‌کنه */
+/* XAPPLE service worker — فقط برای اعلان‌ها؛ هیچ درخواستی از سایت رو کش یا دست‌کاری نمی‌کنه */
 const SELF = new URL(self.location.href);
 const THEME = SELF.pathname.indexOf('/wp-content/') !== -1 ? SELF.origin + SELF.pathname.replace(/[^\/]*$/, '') : '';
 const HOME = SELF.origin + (SELF.pathname.indexOf('/wp-content/') !== -1 ? SELF.pathname.replace(/wp-content\/.*$/, '') : SELF.pathname.replace(/[^\/]*$/, ''));
@@ -247,7 +247,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 function show(m){
   m = m || {};
   const url = m.url ? new URL(m.url, HOME).href : HOME;
-  return self.registration.showNotification(m.title || 'NEXV', {
+  return self.registration.showNotification(m.title || 'XAPPLE', {
     body: m.body || '', icon: ICON || undefined, badge: BADGE || undefined, tag: m.tag || ('nexv-' + Date.now()), renotify: true,
     dir: 'rtl', lang: 'fa', data: { url }
   });
@@ -255,7 +255,7 @@ function show(m){
 self.addEventListener('push', e => {
   e.waitUntil((async () => {
     let m = null;
-    try{ if(e.data){ m = e.data.json(); } }catch(_){ try{ m = { title: 'NEXV', body: e.data.text() }; }catch(__){} }
+    try{ if(e.data){ m = e.data.json(); } }catch(_){ try{ m = { title: 'XAPPLE', body: e.data.text() }; }catch(__){} }
     if(!m && API){
       try{
         const sub = await self.registration.pushManager.getSubscription();
@@ -264,7 +264,7 @@ self.addEventListener('push', e => {
         if(d && d.message) m = d.message;
       }catch(_){}
     }
-    await show(m || { title: 'NEXV', body: 'یک اعلان جدید دارید.' });
+    await show(m || { title: 'XAPPLE', body: 'یک اعلان جدید دارید.' });
   })());
 });
 self.addEventListener('notificationclick', e => {

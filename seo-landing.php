@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) { exit; }
 
 /**
  * صفحه‌های فرودِ سئو (آذر ۱۴۰۵) — مکملِ seo-hubs.php:
- * ۱) کلمه‌های کلیدی/هویتِ برند: /nexv/ (NEXV، نکس وی)، /iphone-parts/، /apple-parts/،
+ * ۱) کلمه‌های کلیدی/هویتِ برند: /nexv/ (XAPPLE، ایکس اپل)، /iphone-parts/، /apple-parts/،
  *    /original-iphone-parts/، /iphone-parts-tehran/
  * ۲) قیمتِ یک قطعه برای همه‌ی مدل‌ها (مثلاً «قیمت باتری آیفون»): /iphone-<part>-price/
  *    (battery، display، back-glass، rear-camera، front-camera، face-id، charging-port، housing، motherboard)
@@ -17,22 +17,22 @@ function nexv_lp_money($n) {
 }
 
 function nexv_lp_keyword_pages() {
-    $site = 'NEXV';
+    $site = 'XAPPLE';
     return [
-        'nexv' => [
-            'title' => 'NEXV (نکس وی) | فروشگاه اینترنتی قطعات اورجینال اپل',
-            'h1'    => 'NEXV | نکس وی — فروشگاه آنلاین قطعات آیفون، آیپد و اپل واچ',
-            'desc'  => 'NEXV (نکس وی) فروشگاه اینترنتی تخصصی قطعات اورجینال اپل؛ ال سی دی، باتری، دوربین، برد و قاب آیفون، آیپد و اپل واچ با قیمت روز و ارسال به سراسر ایران.',
-            'kw'    => 'NEXV، نکس وی، نکسو، فروشگاه نکس وی، nexv.ir',
+        'xapple' => [
+            'title' => 'XAPPLE (ایکس اپل) | فروشگاه اینترنتی قطعات اورجینال اپل',
+            'h1'    => 'XAPPLE | ایکس اپل — فروشگاه آنلاین قطعات آیفون، آیپد و اپل واچ',
+            'desc'  => 'XAPPLE (ایکس اپل) فروشگاه اینترنتی تخصصی قطعات اورجینال اپل؛ ال سی دی، باتری، دوربین، برد و قاب آیفون، آیپد و اپل واچ با قیمت روز و ارسال به سراسر ایران.',
+            'kw'    => 'XAPPLE، ایکس اپل، نکسو، فروشگاه ایکس اپل، xapple.shop',
             'intro' => [
-                '<b>NEXV</b> (نکس وی) یک فروشگاهِ اینترنتیِ تخصصیِ <b>قطعاتِ اپل</b>ه؛ از ال سی دی و باتریِ آیفون تا دوربین، فیس آیدی، برد، قاب و فلت‌ها برای آیفون، آیپد و اپل واچ.',
+                '<b>XAPPLE</b> (ایکس اپل) یک فروشگاهِ اینترنتیِ تخصصیِ <b>قطعاتِ اپل</b>ه؛ از ال سی دی و باتریِ آیفون تا دوربین، فیس آیدی، برد، قاب و فلت‌ها برای آیفون، آیپد و اپل واچ.',
                 'هر قطعه به مدلِ دقیقش وصل شده و برای هر مدلِ آیفون صفحه‌ی <a href="' . esc_url(home_url('/parts-price/iphone-13/')) . '">لیست قیمت قطعات</a> داریم تا قیمتِ روزِ همه‌ی قطعات رو یکجا ببینید.',
                 'قطعات قبل از ارسال تست می‌شن و برای تعمیرکارها و مشتری‌های عادی، استعلامِ سریع از طریقِ واتساپ ممکنه.',
             ],
             'faq' => [
-                ['NEXV چیست؟', 'NEXV (نکس وی) فروشگاه اینترنتی قطعات اورجینال اپل (آیفون، آیپد و اپل واچ) است.'],
-                ['آدرس سایت نکس وی چیست؟', 'آدرس رسمی فروشگاه ' . preg_replace('#^https?://#', '', untrailingslashit(home_url('/'))) . ' است.'],
-                ['آیا نکس وی به شهرستان ارسال دارد؟', 'بله، سفارش‌ها به سراسر ایران ارسال می‌شوند.'],
+                ['XAPPLE چیست؟', 'XAPPLE (ایکس اپل) فروشگاه اینترنتی قطعات اورجینال اپل (آیفون، آیپد و اپل واچ) است.'],
+                ['آدرس سایت ایکس اپل چیست؟', 'آدرس رسمی فروشگاه ' . preg_replace('#^https?://#', '', untrailingslashit(home_url('/'))) . ' است.'],
+                ['آیا ایکس اپل به شهرستان ارسال دارد؟', 'بله، سفارش‌ها به سراسر ایران ارسال می‌شوند.'],
             ],
         ],
         'iphone-parts' => [
@@ -105,7 +105,7 @@ function nexv_lp_all_urls() {
 }
 
 function nexv_lp_render($o) {
-    $site = get_bloginfo('name') ?: 'NEXV';
+    $site = get_bloginfo('name') ?: 'XAPPLE';
     $phone = (string) get_theme_mod('nexv_contact_phone', '09104750001');
     $wa = preg_replace('/[^0-9]/', '', (string) get_theme_mod('nexv_contact_whatsapp', '09104750001'));
     if (substr($wa, 0, 1) === '0') $wa = '98' . substr($wa, 1);
@@ -183,7 +183,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin
 }
 
 function nexv_lp_more_links($self) {
-    $links = [[home_url('/nexv/'), 'درباره NEXV'], [home_url('/iphone-parts/'), 'قطعات آیفون'], [home_url('/apple-parts/'), 'قطعات اپل'], [home_url('/original-iphone-parts/'), 'قطعات اورجینال آیفون'], [home_url('/iphone-parts-tehran/'), 'قطعات آیفون در تهران']];
+    $links = [[home_url('/xapple/'), 'درباره XAPPLE'], [home_url('/iphone-parts/'), 'قطعات آیفون'], [home_url('/apple-parts/'), 'قطعات اپل'], [home_url('/original-iphone-parts/'), 'قطعات اورجینال آیفون'], [home_url('/iphone-parts-tehran/'), 'قطعات آیفون در تهران']];
     foreach (nexv_hub_parts() as $ps => $p) $links[] = [home_url("/iphone-$ps-price/"), 'قیمت ' . $p['fa'] . ' آیفون'];
     $h = '<h2>صفحه‌های مرتبط</h2><ul class="grid">';
     foreach ($links as $l) if (untrailingslashit($l[0]) !== untrailingslashit($self)) $h .= '<li><a href="' . esc_url($l[0]) . '">' . esc_html($l[1]) . '</a></li>';
@@ -207,14 +207,14 @@ function nexv_lp_cat_grid() {
     return $h . '</ul>';
 }
 function nexv_lp_org_schema() {
-    $alts = ['نکس وی', 'نکسو', 'Nexv', 'NEXV.ir', 'فروشگاه اینترنتی نکس وی'];
+    $alts = ['ایکس اپل', 'ایکس اپل', 'Xapple', 'XAPPLE.ir', 'فروشگاه اینترنتی ایکس اپل'];
     $ig = 'https://www.instagram.com/nexv.ir';
     $logo = function_exists('nexv_logo_url') ? nexv_logo_url() : '';
     return [
-        ['@type' => 'WebSite', '@id' => home_url('/#website'), 'url' => home_url('/'), 'name' => 'NEXV', 'alternateName' => $alts, 'inLanguage' => 'fa-IR',
+        ['@type' => 'WebSite', '@id' => home_url('/#website'), 'url' => home_url('/'), 'name' => 'XAPPLE', 'alternateName' => $alts, 'inLanguage' => 'fa-IR',
          'publisher' => ['@id' => home_url('/#organization')],
          'potentialAction' => ['@type' => 'SearchAction', 'target' => home_url('/?nexv_search={search_term_string}'), 'query-input' => 'required name=search_term_string']],
-        ['@type' => ['Organization', 'Store'], '@id' => home_url('/#organization'), 'name' => 'NEXV', 'alternateName' => $alts, 'url' => home_url('/'),
+        ['@type' => ['Organization', 'Store'], '@id' => home_url('/#organization'), 'name' => 'XAPPLE', 'alternateName' => $alts, 'url' => home_url('/'),
          'logo' => $logo, 'image' => $logo, 'telephone' => (string) get_theme_mod('nexv_contact_phone', '09104750001'),
          'description' => 'فروشگاه اینترنتی قطعات اورجینال اپل؛ قطعات آیفون، آیپد و اپل واچ.',
          'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'تهران', 'addressRegion' => 'تهران', 'addressCountry' => 'IR'],
@@ -226,13 +226,14 @@ add_action('parse_request', function () {
     $path = trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
     $homePath = trim((string) parse_url(home_url('/'), PHP_URL_PATH), '/');
     if ($homePath !== '' && strpos($path, $homePath . '/') === 0) $path = substr($path, strlen($homePath) + 1);
+    if ($path === 'nexv') { wp_redirect(home_url('/xapple/'), 301); exit; }   /* برندِ قبلی (۲۶ آذر) */
     if (!preg_match('#^[a-z0-9-]+$#', $path) || !function_exists('nexv_hub_models')) return;
     $kw = nexv_lp_keyword_pages();
     if (isset($kw[$path])) {
         $p = $kw[$path];
         $body = '<h2>لیست قیمت قطعات بر اساس مدل آیفون</h2>' . nexv_lp_model_grid() . '<h2>دسته‌بندی قطعات</h2>' . nexv_lp_cat_grid();
         nexv_lp_render(['url' => home_url("/$path/"), 'title' => $p['title'], 'h1' => $p['h1'], 'desc' => $p['desc'], 'kw' => $p['kw'],
-            'intro' => $p['intro'], 'faq' => $p['faq'], 'body' => $body, 'crumbs' => [[$p['h1'], home_url("/$path/")]], 'org' => $path === 'nexv']);
+            'intro' => $p['intro'], 'faq' => $p['faq'], 'body' => $body, 'crumbs' => [[$p['h1'], home_url("/$path/")]], 'org' => $path === 'xapple']);
     }
     if (!preg_match('#^iphone-([a-z-]+)-price$#', $path, $mm)) return;
     $parts = nexv_hub_parts();
@@ -260,7 +261,7 @@ add_action('parse_request', function () {
         ['ارسال و گارانتی چگونه است؟', 'قطعات قبل از ارسال تست می‌شوند و به سراسر ایران ارسال می‌شوند.'],
     ];
     nexv_lp_render(['url' => home_url("/iphone-$ps-price/"),
-        'title' => 'قیمت ' . $short . ' آیفون | لیست قیمت ' . $short . ' همه‌ی مدل‌ها | NEXV',
+        'title' => 'قیمت ' . $short . ' آیفون | لیست قیمت ' . $short . ' همه‌ی مدل‌ها | XAPPLE',
         'h1' => 'قیمت ' . $pf . ' آیفون؛ همه‌ی مدل‌ها', 'updated' => function_exists('nexv_jalali_pretty') ? nexv_jalali_pretty(current_time('timestamp')) : '',
         'desc' => 'لیست قیمت روز ' . $short . ' آیفون ۱۱ تا ۱۶ پرو مکس' . ($gmin ? ' از ' . nexv_lp_money($gmin) : '') . '؛ مقایسه‌ی قیمت ' . $short . ' همه‌ی مدل‌های آیفون و خرید با تست قبل از ارسال.',
         'kw' => 'قیمت ' . $short . ' آیفون، ' . $short . ' آیفون، خرید ' . $short . ' آیفون',
@@ -290,8 +291,8 @@ add_action('wp_loaded', function () {
 /* صفحه‌ی اصلی: عنوان/توضیحِ سئو + اسم‌های دیگه‌ی برند در اسکیمای Rank Math */
 /* روشِ «تغییر عنوان» اینماد: عنوانِ صفحه‌ی اصلی موقتاً دقیقاً همون کد (تا آخرِ ۹ آذر ۱۴۰۵)، بعد خودکار برمی‌گرده */
 function nexv_enamad_title_active() { return defined('NEXV_ENAMAD_CODE') && time() < strtotime('2026-11-30 23:59:59 Asia/Tehran'); }
-function nexv_lp_home_title() { return nexv_enamad_title_active() ? NEXV_ENAMAD_CODE : 'NEXV (نکس وی) | فروشگاه قطعات اورجینال آیفون، آیپد و اپل واچ'; }
-function nexv_lp_home_desc() { return 'NEXV (نکس وی)؛ خرید آنلاین قطعات اورجینال آیفون، آیپد و اپل واچ — ال سی دی، باتری، دوربین، فیس آیدی، برد و قاب — با قیمت روز، تست قبل از ارسال و ارسال سریع.'; }
+function nexv_lp_home_title() { return nexv_enamad_title_active() ? NEXV_ENAMAD_CODE : 'XAPPLE (ایکس اپل) | فروشگاه قطعات اورجینال آیفون، آیپد و اپل واچ'; }
+function nexv_lp_home_desc() { return 'XAPPLE (ایکس اپل)؛ خرید آنلاین قطعات اورجینال آیفون، آیپد و اپل واچ — ال سی دی، باتری، دوربین، فیس آیدی، برد و قاب — با قیمت روز، تست قبل از ارسال و ارسال سریع.'; }
 add_filter('rank_math/frontend/title', function ($t) { return (function_exists('is_front_page') && is_front_page()) ? nexv_lp_home_title() : $t; }, 100);
 add_filter('rank_math/frontend/description', function ($d) { return (function_exists('is_front_page') && is_front_page()) ? nexv_lp_home_desc() : $d; }, 100);
 add_filter('rank_math/json_ld', function ($data) {

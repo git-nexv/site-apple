@@ -10,11 +10,11 @@ if (!defined('ABSPATH')) { exit; }
 /* ---------- صفحه‌ی اختصاصیِ «درباره ما» ----------
    این صفحه کاملاً جدا و مستقله (نه بخشی از site.html)، چون فقط اطلاعات ثابتِ
    تماس/آدرس رو نشون می‌ده و نیازی به کل اپلیکیشنِ فروشگاه نداره. آدرس صفحه:
-   nexv.ir/about (پیوند انگلیسی، طبق قانونِ پروژه). */
+   xapple.shop/about (پیوند انگلیسی، طبق قانونِ پروژه). */
 /* ---------- صفحه‌ی اختصاصیِ هر مقاله ----------
    هر مقاله یک URL کاملاً مستقل و انگلیسی داره (چون اسلاگش طبق فیلترِ
    nexv_transliterate_title_to_slug انگلیسی ساخته می‌شه)، مثلاً:
-   nexv.ir/article/iphone-battery-health-guide
+   xapple.shop/article/iphone-battery-health-guide
    این صفحه، برخلاف صفحه‌ی محصول، به کل اپلیکیشنِ فروشگاه نیازی نداره؛
    یه صفحه‌ی ساده و مستقل با همون ظاهر کلیِ سایته. */
 if (function_exists('is_singular') && is_singular('nexv_article')) {
@@ -33,7 +33,7 @@ if (function_exists('is_singular') && is_singular('nexv_article')) {
         </style>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <?php echo function_exists('nexv_favicon_tags') ? nexv_favicon_tags() : ''; ?>
-        <title><?php echo esc_html($atitle); ?> | وبلاگ NEXV</title>
+        <title><?php echo esc_html($atitle); ?> | وبلاگ XAPPLE</title>
         <meta name="description" content="<?php echo esc_attr($aexcerpt !== '' ? $aexcerpt : wp_trim_words(wp_strip_all_tags($acontent), 30)); ?>">
         <link rel="canonical" href="<?php echo esc_url(get_permalink($aid)); ?>">
         <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -47,9 +47,9 @@ if (function_exists('is_singular') && is_singular('nexv_article')) {
         <meta property="article:published_time" content="<?php echo esc_attr(get_the_date('c', $aid)); ?>"><meta property="article:modified_time" content="<?php echo esc_attr(get_the_modified_date('c', $aid)); ?>">
         <script type="application/ld+json"><?php echo wp_json_encode(['@context' => 'https://schema.org', '@graph' => array_merge($a_faq ? [['@type' => 'FAQPage', '@id' => get_permalink($aid) . '#faq', 'mainEntity' => $a_faq]] : [], [
             ['@type' => 'Article', 'headline' => $atitle, 'description' => $aexcerpt, 'datePublished' => get_the_date('c', $aid), 'dateModified' => get_the_modified_date('c', $aid),
-             'mainEntityOfPage' => get_permalink($aid), 'inLanguage' => 'fa-IR', 'author' => ['@type' => 'Organization', 'name' => 'NEXV'], 'publisher' => ['@id' => home_url('/#organization')]],
+             'mainEntityOfPage' => get_permalink($aid), 'inLanguage' => 'fa-IR', 'author' => ['@type' => 'Organization', 'name' => 'XAPPLE'], 'publisher' => ['@id' => home_url('/#organization')]],
             ['@type' => 'BreadcrumbList', 'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'NEXV', 'item' => home_url('/')],
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'XAPPLE', 'item' => home_url('/')],
                 ['@type' => 'ListItem', 'position' => 2, 'name' => 'مقالات', 'item' => home_url('/blog/')],
                 ['@type' => 'ListItem', 'position' => 3, 'name' => $atitle, 'item' => get_permalink($aid)]]]])], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?></script>
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,7 +98,7 @@ if (function_exists('is_singular') && is_singular('nexv_article')) {
 }
 
 /* ---------- صفحه‌ی «همه‌ی مقالات» ----------
-   آدرس: nexv.ir/blog — همه‌ی مقالاتِ منتشرشده رو به‌شکلِ کارتی نشون می‌ده؛
+   آدرس: xapple.shop/blog — همه‌ی مقالاتِ منتشرشده رو به‌شکلِ کارتی نشون می‌ده؛
    هر کارت به پیوندِ یکتای (انگلیسیِ) خودِ همون مقاله می‌ره. */
 if (function_exists('is_post_type_archive') && is_post_type_archive('nexv_article')) {
     /* صفحه‌بندی (با زیاد شدنِ مقاله‌ها): /blog/?pg=2 */
@@ -114,7 +114,7 @@ if (function_exists('is_post_type_archive') && is_post_type_archive('nexv_articl
         <style>html{background:#f7f6fb;}html[data-theme="dark"]{background:#08080d;}</style>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <?php echo function_exists('nexv_favicon_tags') ? nexv_favicon_tags() : ''; ?>
-        <title>مقالات آموزشی | NEXV</title>
+        <title>مقالات آموزشی | XAPPLE</title>
         <meta name="description" content="مجموعه مقالات آموزشی درباره باتری، قطعات و نگهداری آیفون و آیپد.">
         <link rel="canonical" href="<?php echo esc_url(get_post_type_archive_link('nexv_article')); ?>">
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -149,7 +149,7 @@ if (function_exists('is_post_type_archive') && is_post_type_archive('nexv_articl
     <body>
         <div class="blog-wrap">
             <a class="back" onclick="try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return false;}}catch(e){}" href="<?php echo esc_url(home_url('/')); ?>">← بازگشت به فروشگاه</a>
-            <h1>مقالات آموزشی NEXV</h1>
+            <h1>مقالات آموزشی XAPPLE</h1>
             <div class="blog-grid">
                 <?php foreach ($arts as $a):
                     $img = get_the_post_thumbnail_url($a->ID, 'medium');
@@ -192,7 +192,7 @@ if (function_exists('is_post_type_archive') && is_post_type_archive('nexv_articl
 }
 
 /* ---------- صفحه‌ی اختصاصیِ «قوانین و مقررات» ----------
-   nexv.ir/terms  (پیوند انگلیسی، طبق قانونِ پروژه)
+   xapple.shop/terms  (پیوند انگلیسی، طبق قانونِ پروژه)
    مهم‌ترین بندش قانونِ قیمته: اگه قیمتِ یه کالا به‌روز نشده باشه، فروشگاه
    می‌تونه سفارش رو لغو کنه. این صفحه مستقل رندر می‌شه (مثل «درباره ما») تا
    اپلیکیشنِ اصلیِ سایت لود نشه و سریع باز بشه. */
@@ -246,8 +246,8 @@ if (function_exists('is_page') && is_page('terms')) {
         <style>html{background:#f7f6fb;}html[data-theme="dark"]{background:#08080d;}</style>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <?php echo function_exists('nexv_favicon_tags') ? nexv_favicon_tags() : ''; ?>
-        <title>قوانین و مقررات | NEXV</title>
-        <meta name="description" content="قوانین خرید از فروشگاه NEXV؛ شرایط قیمت‌گذاری و لغو سفارش، پرداخت، ارسال، گارانتی و مرجوعی قطعات اورجینال اپل.">
+        <title>قوانین و مقررات | XAPPLE</title>
+        <meta name="description" content="قوانین خرید از فروشگاه XAPPLE؛ شرایط قیمت‌گذاری و لغو سفارش، پرداخت، ارسال، گارانتی و مرجوعی قطعات اورجینال اپل.">
         <link rel="canonical" href="<?php echo esc_url(get_permalink()); ?>">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -287,9 +287,9 @@ if (function_exists('is_page') && is_page('terms')) {
     </head>
     <body>
         <div class="terms-box">
-            <img class="terms-logo" src="<?php echo esc_url(nexv_icon_url('icon-192.png')); ?>" alt="NEXV" width="52" height="52">
+            <img class="terms-logo" src="<?php echo esc_url(nexv_icon_url('icon-192.png')); ?>" alt="XAPPLE" width="52" height="52">
             <h1>قوانین و مقررات</h1>
-            <p class="tagline">شرایط خرید از فروشگاه NEXV — لطفاً پیش از ثبت سفارش بخوانید</p>
+            <p class="tagline">شرایط خرید از فروشگاه XAPPLE — لطفاً پیش از ثبت سفارش بخوانید</p>
             <?php $i = 0; foreach ($rules as $rule) : $i++; ?>
                 <div class="rule">
                     <h2><i><?php echo esc_html(nexv_fa_digits($i)); ?></i><?php echo esc_html($rule[0]); ?></h2>
@@ -324,8 +324,8 @@ if (function_exists('is_page') && is_page('about')) {
         <style>html{background:#f7f6fb;}html[data-theme="dark"]{background:#08080d;}</style>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <?php echo function_exists('nexv_favicon_tags') ? nexv_favicon_tags() : ''; ?>
-        <title>درباره ما | NEXV</title>
-        <meta name="description" content="اطلاعات تماس و آدرس فروشگاه اینترنتی NEXV؛ فروشگاه تخصصی محصولات و قطعات اورجینال اپل.">
+        <title>درباره ما | XAPPLE</title>
+        <meta name="description" content="اطلاعات تماس و آدرس فروشگاه اینترنتی XAPPLE؛ فروشگاه تخصصی محصولات و قطعات اورجینال اپل.">
         <link rel="canonical" href="<?php echo esc_url(get_permalink()); ?>">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -359,8 +359,8 @@ if (function_exists('is_page') && is_page('about')) {
     </head>
     <body>
         <div class="about-box">
-            <img class="about-logo" src="<?php echo esc_url(nexv_icon_url('icon-192.png')); ?>" alt="NEXV" width="56" height="56">
-            <h1>NEXV</h1>
+            <img class="about-logo" src="<?php echo esc_url(nexv_icon_url('icon-192.png')); ?>" alt="XAPPLE" width="56" height="56">
+            <h1>XAPPLE</h1>
             <p class="tagline">فروشگاه تخصصی محصولات و قطعات اورجینال اپل</p>
 
             <div class="about-row">
@@ -399,7 +399,7 @@ $nexv_icon_tags = nexv_favicon_tags();
 /* PWA: نصب روی صفحه‌ی اصلیِ گوشی (برای اعلانِ سفارشِ جدید روی آیفون لازمه) */
 $nexv_icon_tags .= '<link rel="manifest" href="' . esc_url(get_template_directory_uri() . '/api.php?action=manifest') . '">'
     . '<meta name="theme-color" content="#6a4dff"><meta name="apple-mobile-web-app-capable" content="yes">'
-    . '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NEXV">'
+    . '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="XAPPLE">'
     . '<meta name="apple-mobile-web-app-status-bar-style" content="default">';
 $html = preg_replace('#</head>#i', $nexv_icon_tags . '</head>', $html, 1);
 /* لوگوی سایت (هدر، فوتر و برندِ زیرِ پوسترها) */
@@ -573,7 +573,7 @@ if (function_exists('is_singular') && is_singular('nexv_product')) {
         ];
 
         $sp_t = function_exists('nexv_sp_seo_title') ? nexv_sp_seo_title($pid) : '';
-        $safe_title = $sp_t !== '' ? esc_html($sp_t) : esc_html($single_product['title']) . ' | NEXV';
+        $safe_title = $sp_t !== '' ? esc_html($sp_t) : esc_html($single_product['title']) . ' | XAPPLE';
         $html = preg_replace('#<title>.*?</title>#su', '<title>' . $safe_title . '</title>', $html, 1);
     }
 } elseif (function_exists('is_tax') && is_tax('nexv_cat')) {
@@ -587,7 +587,7 @@ if (function_exists('is_singular') && is_singular('nexv_product')) {
         $seo_desc  = trim((string) get_term_meta($term->term_id, 'nexv_seo_desc', true));
         $cat_seo_desc = $seo_desc !== '' ? $seo_desc : trim((string) $term->description);
 
-        $safe_title = esc_html($seo_title !== '' ? $seo_title : ($term->name . ' | NEXV'));
+        $safe_title = esc_html($seo_title !== '' ? $seo_title : ($term->name . ' | XAPPLE'));
         $html = preg_replace('#<title>.*?</title>#su', '<title>' . $safe_title . '</title>', $html, 1);
     }
 }
@@ -723,10 +723,10 @@ if (function_exists('nexv_hub_url')) {
     if ($hubLinks) $groups[] = ['لیست قیمت قطعات آیفون', $hubLinks];
 }
 if (function_exists('nexv_lp_keyword_pages')) {
-    $groups[] = ['فروشگاه NEXV', [[home_url('/iphone-parts/'), 'قطعات آیفون'], [home_url('/apple-parts/'), 'قطعات اپل'], [home_url('/original-iphone-parts/'), 'قطعات اورجینال آیفون'], [home_url('/iphone-parts-tehran/'), 'قطعات آیفون در تهران'], [home_url('/nexv/'), 'درباره NEXV']]];
+    $groups[] = ['فروشگاه XAPPLE', [[home_url('/iphone-parts/'), 'قطعات آیفون'], [home_url('/apple-parts/'), 'قطعات اپل'], [home_url('/original-iphone-parts/'), 'قطعات اورجینال آیفون'], [home_url('/iphone-parts-tehran/'), 'قطعات آیفون در تهران'], [home_url('/nexv/'), 'درباره XAPPLE']]];
     $groups[] = ['قیمت قطعات آیفون', [[home_url('/iphone-display-price/'), 'قیمت ال سی دی آیفون'], [home_url('/iphone-battery-price/'), 'قیمت باتری آیفون'], [home_url('/iphone-back-glass-price/'), 'قیمت شیشه پشت آیفون'], [home_url('/iphone-rear-camera-price/'), 'قیمت دوربین آیفون']]];
 }
-$groups[] = ['NEXV', [[get_post_type_archive_link('nexv_article') ?: home_url('/blog/'), 'مقالات آموزشی'], [home_url('/about/'), 'درباره ما'], [home_url('/terms/'), 'قوانین و مقررات']]];
+$groups[] = ['XAPPLE', [[get_post_type_archive_link('nexv_article') ?: home_url('/blog/'), 'مقالات آموزشی'], [home_url('/about/'), 'درباره ما'], [home_url('/terms/'), 'قوانین و مقررات']]];
 foreach ($groups as $g) {
     $foot .= '<div' . (($g[2] ?? '') === 'chips' ? ' class="fn-chips"' : '') . '><h4>' . esc_html($g[0]) . '</h4><ul>';
     foreach ($g[1] as $l) if (!is_wp_error($l[0])) $foot .= '<li><a href="' . esc_url($l[0]) . '">' . esc_html($l[1]) . '</a></li>';
@@ -737,9 +737,9 @@ $foot .= '<div class="fn-seal">' . "<a referrerpolicy='origin' target='_blank' h
 $html = str_replace('<!--NEXV_FOOT_LINKS-->', '<nav class="foot-nav" aria-label="لینک‌های اصلی سایت">' . $foot . '</nav>', $html);
 if (function_exists('is_front_page') && is_front_page()) {
     $site_schema = ['@context' => 'https://schema.org', '@graph' => [
-        ['@type' => 'WebSite', '@id' => home_url('/#website'), 'url' => home_url('/'), 'name' => 'NEXV', 'alternateName' => ['نکس وی', 'فروشگاه اینترنتی نکس وی'],
+        ['@type' => 'WebSite', '@id' => home_url('/#website'), 'url' => home_url('/'), 'name' => 'XAPPLE', 'alternateName' => ['ایکس اپل', 'فروشگاه اینترنتی ایکس اپل'],
          'inLanguage' => 'fa-IR', 'potentialAction' => ['@type' => 'SearchAction', 'target' => home_url('/?nexv_search={search_term_string}'), 'query-input' => 'required name=search_term_string']],
-        ['@type' => 'Organization', '@id' => home_url('/#organization'), 'name' => 'NEXV', 'url' => home_url('/'),
+        ['@type' => 'Organization', '@id' => home_url('/#organization'), 'name' => 'XAPPLE', 'url' => home_url('/'),
          'logo' => function_exists('nexv_logo_url') ? nexv_logo_url() : '', 'telephone' => (string) get_theme_mod('nexv_contact_phone', '09104750001')],
     ]];
     /* هرکدوم که Rank Math خودش چاپ نکرده باشه اضافه می‌شه (Organization با لوگو رو ابزارِ Rich Results گوگل تشخیص می‌ده) */

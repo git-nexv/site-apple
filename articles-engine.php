@@ -185,7 +185,7 @@ function nexv_art_build($pid, $topic) {
     $full = $i['full']; $pname = $i['pname']; $dev = $i['devFa'] !== '' ? $i['devFa'] : $full; $devEn = $i['devEn'];
     $en = trim(($devEn !== '' ? $devEn . ' ' : '') . $P['en']);
     $price = $i['price'];
-    $priceTxt = $price > 0 ? 'قیمتِ ' . $e($full) . ' در نکس وی از حدودِ <b>' . $e(nexv_sp_money($price)) . '</b> شروع می‌شه' : 'قیمتِ ' . $e($full) . ' با نرخِ ارز تغییر می‌کنه و تلفنی یا در واتساپ اعلام می‌شه';
+    $priceTxt = $price > 0 ? 'قیمتِ ' . $e($full) . ' در ایکس اپل از حدودِ <b>' . $e(nexv_sp_money($price)) . '</b> شروع می‌شه' : 'قیمتِ ' . $e($full) . ' با نرخِ ارز تغییر می‌کنه و تلفنی یا در واتساپ اعلام می‌شه';
     $ul = function ($a) use ($e) { return $a ? '<ul><li>' . implode('</li><li>', array_map($e, $a)) . '</li></ul>' : ''; };
     $ol = function ($a) use ($e) { return $a ? '<ol><li>' . implode('</li><li>', array_map($e, $a)) . '</li></ol>' : ''; };
     /* معرفیِ دستگاه با مشخصاتِ واقعیِ همون مدل */

@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) { exit; }
 function nexv_sp_digits($s) { return strtr((string) $s, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); }
 /* ارقامِ فارسی برای متن، ولی کدهای چسبیده به حروفِ لاتین (M3، A17، 5G) دست نمی‌خورن */
 function nexv_sp_title_digits($s) { return preg_replace_callback('/(?<![A-Za-z])\d+(?![A-Za-z\d])/', function ($m) { return nexv_sp_digits($m[0]); }, (string) $s); }
-function nexv_sp_site() { return 'نکس وی'; }
+function nexv_sp_site() { return 'ایکس اپل'; }
 function nexv_sp_num($n) { return str_replace(',', '٬', nexv_sp_digits(number_format((int) $n))); }
 function nexv_sp_money($n) { return nexv_sp_num($n) . ' تومان'; }
 function nexv_sp_price($pid) {

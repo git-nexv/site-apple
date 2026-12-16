@@ -15,8 +15,8 @@ function nexv_sender_info() {
     $ig = (string) get_theme_mod('nexv_instagram_url', 'https://www.instagram.com/nexv.ir');
     $igUser = preg_match('#instagram\.com/([^/?\#]+)#i', $ig, $m) ? '@' . $m[1] : '';
     return [
-        'name'    => 'NEXV',
-        'name_en' => 'nexv.ir',
+        'name'    => 'XAPPLE',
+        'name_en' => 'xapple.shop',
         'tagline' => 'فروشگاه تخصصی محصولات و قطعات اورجینال اپل',
         'address' => (string) get_theme_mod('nexv_contact_address', 'تهران، پاکدشت، انتهای بلوار سپاه، پلاک ۱۰، طبقه ۱'),
         'phone'   => $phone,
@@ -55,7 +55,7 @@ function nexv_render_invoice(array $order) {
     $statusLabels = ['pending' => 'در انتظار بررسی', 'confirmed' => 'تأیید شده', 'packing' => 'در حال بسته‌بندی', 'courier' => 'تحویل به پستچی', 'shipped' => 'ارسال شده', 'rejected' => 'رد شده'];
     $status = (string) ($order['status'] ?? 'pending');
 
-    $num = 'NEXV-' . str_pad((string) (int) $order['id'], 6, '0', STR_PAD_LEFT);
+    $num = 'XAPPLE-' . str_pad((string) (int) $order['id'], 6, '0', STR_PAD_LEFT);
     $d = date_create((string) ($order['created_at'] ?? 'now')) ?: new DateTime();
     if (function_exists('wp_timezone')) $d->setTimezone(wp_timezone()); else $d->setTimezone(new DateTimeZone('Asia/Tehran'));
     [$jy, $jm, $jd] = nexv_gregorian_to_jalali((int) $d->format('Y'), (int) $d->format('n'), (int) $d->format('j'));
