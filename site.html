@@ -5371,8 +5371,8 @@ function renderCustomersList(customers){
   }
   list.innerHTML = customers.map(c => `
     <button type="button" class="admin-customer-row" data-id="${c.id}">
-      <span class="ac-info"><b>${escHtml(c.phone || '—')}</b><small>${escHtml((c.firstName||'') + ' ' + (c.lastName||''))}</small></span>
-      <span class="ac-pass">${c.password ? '🔑 ' + escHtml(c.password) : ''}</span>
+      <span class="ac-info"><b>${escHtml(c.phone || c.email || '—')}</b><small>${escHtml((c.firstName||'') + ' ' + (c.lastName||''))}${c.google ? ' · ورود با گوگل' : ''}${c.phone && c.email ? ' · ' + escHtml(c.email) : ''}</small></span>
+      <span class="ac-pass">${c.password ? '🔑 ' + escHtml(c.password) : (c.google ? 'G' : '')}</span>
     </button>
   `).join('');
   list.querySelectorAll('.admin-customer-row').forEach(row=>{
@@ -5382,7 +5382,7 @@ function renderCustomersList(customers){
 
 document.getElementById('customerSearch').addEventListener('input', function(){
   const q = this.value.trim();
-  const filtered = q ? customersCache.filter(c => (c.phone||'').includes(q)) : customersCache;
+  const filtered = q ? customersCache.filter(c => [(c.phone||''),(c.email||''),(c.firstName||'')+' '+(c.lastName||'')].join(' ').toLowerCase().includes(q.toLowerCase())) : customersCache;
   renderCustomersList(filtered);
 });
 
@@ -5406,7 +5406,8 @@ function openCustomerDetail(id){
     <div class="customer-detail-row"><span>نام</span><span>${escHtml((c.firstName||'') + ' ' + (c.lastName||''))}</span></div>
     <div class="customer-detail-row"><span>شماره تماس</span><span style="direction:ltr;">${escHtml(c.phone || '—')}</span></div>
     <div class="customer-detail-row"><span>ایمیل</span><span style="direction:ltr;">${escHtml(c.email || '—')}</span></div>
-    <div class="customer-detail-row"><span>رمز عبور</span><span style="direction:ltr; font-family:monospace;">${escHtml(c.password || '—')}</span></div>
+    <div class="customer-detail-row"><span>رمز عبور</span><span style="direction:ltr; font-family:monospace;">${escHtml(c.password || (c.google ? 'ندارد — با حساب گوگل وارد می‌شه' : '—'))}</span></div>
+    <div class="customer-detail-row"><span>روش ورود</span><span>${c.google ? (c.password ? 'گوگل + رمز عبور' : 'حساب گوگل (جیمیل)') : 'شماره و رمز عبور'}</span></div>
     <div class="customer-detail-row"><span>تاریخ عضویت</span><span>${c.created_at ? new Date(c.created_at).toLocaleDateString('fa-IR') : '—'}</span></div>
     <div style="margin-top:14px;"><b style="font-size:13.5px;">آدرس‌ها</b>${addrHtml}</div>
   `;
