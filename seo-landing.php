@@ -35,6 +35,47 @@ function nexv_lp_keyword_pages() {
                 ['آیا ایکس اپل به شهرستان ارسال دارد؟', 'بله، سفارش‌ها به سراسر ایران ارسال می‌شوند.'],
             ],
         ],
+        'x-apple' => [
+            'title' => 'X Apple (ایکس اپل) | XAPPLE فروشگاه قطعات و لوازم اپل — xapple.shop',
+            'h1'    => 'X Apple یا XAPPLE؟ هر دو همون ایکس اپل‌ان',
+            'desc'  => 'X Apple، XAPPLE، ایکس اپل و ایکس‌اپل همه نامِ یک فروشگاه‌ان: xapple.shop؛ فروشگاهِ آنلاینِ قطعات، گوشی و لوازمِ جانبیِ اپل با قیمتِ روز و ارسال به سراسرِ ایران.',
+            'kw'    => 'X Apple، ایکس اپل، XAPPLE، ایکس‌اپل، x-apple، xapple.shop',
+            'intro' => [
+                'اگه دنبالِ <b>X Apple</b> یا <b>ایکس اپل</b> گشتید، درست اومدید: نامِ رسمیِ فروشگاه <b>XAPPLE</b> و آدرسش <b>xapple.shop</b>ه.',
+                'در ایکس اپل قطعاتِ آیفون، آیپد، اپل واچ و مک بوک، خودِ گوشی‌های آیفون و لوازمِ جانبیِ سازگار با اپل رو با قیمتِ روز پیدا می‌کنید.',
+                'نامِ قبلیِ فروشگاه NEXV (نکس وی) بود؛ همه‌ی آدرس‌های قبلی خودکار به ایکس اپل منتقل می‌شن.',
+            ],
+            'faq' => [
+                ['سایتِ X Apple کدومه؟', 'آدرسِ رسمیِ X Apple (ایکس اپل) xapple.shop است و صفحه‌ی اینستاگرامش instagram.com/xapple.shop.'],
+                ['ایکس اپل با NEXV چه ارتباطی داره؟', 'همون فروشگاهه که نامش از NEXV به XAPPLE (ایکس اپل) تغییر کرده.'],
+                ['ایکس اپل چه محصولاتی داره؟', 'قطعاتِ آیفون، آیپد، اپل واچ و مک، گوشیِ آیفون، ایرپاد و لوازمِ جانبیِ سازگار با اپل.'],
+            ],
+        ],
+        'xapple-shop' => [
+            'title' => 'فروشگاه ایکس اپل | خرید آنلاین از XAPPLE با قیمت روز',
+            'h1'    => 'فروشگاه اینترنتی ایکس اپل (XAPPLE)',
+            'desc'  => 'فروشگاه اینترنتی ایکس اپل (XAPPLE): خرید آنلاین قطعات آیفون و آیپد، گوشی آیفون، ایرپاد و لوازم جانبی اپل با تست قبل از ارسال، پرداخت امن و ارسال سریع.',
+            'kw'    => 'فروشگاه ایکس اپل، فروشگاه XAPPLE، خرید از ایکس اپل، ایکس اپل شاپ',
+            'intro' => [
+                'خرید از <b>فروشگاهِ ایکس اپل</b> سه مرحله داره: مدلِ دستگاهتون رو انتخاب کنید، قطعه یا کالا رو به سبد اضافه کنید و سفارش رو ثبت کنید.',
+                'سفارش‌ها قبل از ارسال تست و بسته‌بندی می‌شن و وضعیتشون از بخشِ «حساب کاربری» قابلِ پیگیریه؛ فاکتورِ رسمیِ ایکس اپل همراهِ هر سفارشه.',
+            ],
+            'faq' => [
+                ['خرید از ایکس اپل امنه؟', 'بله؛ قطعات قبل از ارسال تست می‌شن و هر سفارش فاکتور و پیگیری داره.'],
+                ['ایکس اپل حضوری هم فروش داره؟', 'فروشگاه در تهرانه؛ برای هماهنگی از طریقِ تماس یا واتساپ پیام بدید.'],
+            ],
+        ],
+        'xapple-tehran' => [
+            'title' => 'ایکس اپل تهران | قطعات و لوازم اپل در تهران — XAPPLE',
+            'h1'    => 'ایکس اپل در تهران؛ قطعات آیفون با ارسال همان روز',
+            'desc'  => 'ایکس اپل (XAPPLE) تهران: قطعات اورجینال آیفون، آیپد و اپل واچ با ارسالِ همان روز در تهران و ارسالِ سریع به همه‌ی شهرها؛ مناسبِ تعمیرکارها و مشتریانِ عادی.',
+            'kw'    => 'ایکس اپل تهران، XAPPLE تهران، قطعات آیفون تهران',
+            'intro' => [
+                '<b>ایکس اپل</b> فروشگاهیه مستقر در <b>تهران</b>؛ سفارش‌های تهران معمولاً همون روز یا روزِ کاریِ بعد ارسال می‌شن.',
+                'تعمیرکارهای تهران می‌تونن موجودی و قیمتِ عمده رو در واتساپ استعلام کنن.',
+            ],
+            'faq' => [['ایکس اپل به شهرستان هم ارسال داره؟', 'بله؛ به سراسرِ ایران ارسال می‌شه.']],
+        ],
         'iphone-parts' => [
             'title' => 'قطعات آیفون | خرید قطعات اورجینال آیفون با قیمت روز | ' . $site,
             'h1'    => 'خرید قطعات آیفون با قیمت روز',
@@ -97,9 +138,91 @@ function nexv_lp_part_rows($part) {
     return $rows;
 }
 
+
+/* ---------- صفحه‌های برند برای هر دسته: /xapple-<اسلاگِ دسته>/ (۲۹ آذر، به خواستِ مالک برای تقویتِ «ایکس اپل») ---------- */
+/* صفحه‌های برند: [اسلاگِ کوتاه => term_id]؛ دسته‌ی قطعاتِ هر مدل ← «<مدل>-parts» (مثلِ iphone-13-parts)، دسته‌های اصلیِ بالا ← همون اسلاگِ تمیز (iphone، airpods، chargers ...) */
+function nexv_lp_brand_terms() {
+    $key = 'nexv_lp_bt3_' . (int) get_option('nexv_lp_mod', 0);
+    $c = get_transient($key);
+    if (is_array($c)) return $c;
+    $out = [];
+    $kw = nexv_lp_keyword_pages();
+    $has = function ($tid) { return count(get_posts(['post_type' => 'nexv_product', 'post_status' => 'publish', 'numberposts' => 3, 'fields' => 'ids',
+        'tax_query' => [['taxonomy' => 'nexv_cat', 'terms' => (int) $tid, 'include_children' => true]]])) >= 3; };
+    foreach ((array) get_terms(['taxonomy' => 'nexv_cat', 'hide_empty' => false]) as $t) {
+        if (!is_object($t) || count(get_ancestors($t->term_id, 'nexv_cat')) > 1 || !preg_match('#^[a-z]+(-[a-z]+)*$#', $t->slug) || preg_match('#(^|-)(series|gen)(-|$)#', $t->slug)) continue;
+        if (!isset($kw['xapple-' . $t->slug]) && $has($t->term_id)) $out[$t->slug] = (int) $t->term_id;
+    }
+    if (function_exists('nexv_hub_models')) foreach (nexv_hub_models() as $ms => $m) {
+        $tid = function_exists('nexv_resolve_cat_path') ? (int) nexv_resolve_cat_path($m['cat']) : 0;
+        if ($tid && !in_array($tid, $out, true) && $has($tid)) $out["$ms-parts"] = $tid;
+    }
+    if (function_exists('nexv_hub_dev_map')) foreach (nexv_hub_dev_map()['bycat'] as $tid => $dev) {
+        if (!preg_match('#^[a-z0-9-]+$#', $dev) || isset($out["$dev-parts"]) || in_array((int) $tid, $out, true)) continue;
+        if ($has($tid)) $out["$dev-parts"] = (int) $tid;
+    }
+    set_transient($key, $out, 12 * HOUR_IN_SECONDS);
+    return $out;
+}
+function nexv_lp_brand_page($slug) {
+    $bt = nexv_lp_brand_terms();
+    if (!isset($bt[$slug])) return;
+    $t = get_term($bt[$slug], 'nexv_cat');
+    if (!$t || is_wp_error($t)) return;
+    $label = function_exists('nexv_sp_cat_label') ? nexv_sp_cat_label($t)['label'] : $t->name;
+    $ids = get_posts(['post_type' => 'nexv_product', 'post_status' => 'publish', 'numberposts' => 400, 'fields' => 'ids', 'orderby' => 'title', 'order' => 'ASC',
+        'tax_query' => [['taxonomy' => 'nexv_cat', 'terms' => $t->term_id, 'include_children' => true]]]);
+    $n = count($ids); $rows = []; $min = 0; $max = 0; $priced = 0;
+    foreach ($ids as $id) {
+        $pr = (int) get_post_meta($id, '_nexv_price', true);
+        $vp = function_exists('nexv_variant_prices') ? array_filter(array_map('intval', array_values(nexv_variant_prices($id)))) : [];
+        $all = array_filter(array_merge($vp, $pr > 0 ? [$pr] : []));
+        $lo = $all ? min($all) : 0;
+        if ($lo) { $priced++; $min = $min ? min($min, $lo) : $lo; $max = max($max, max($all)); }
+        $title = get_the_title($id);
+        $fa = strpos($title, '|') !== false ? trim(substr($title, 0, strpos($title, '|'))) : $title;
+        $rows[] = [$fa, get_permalink($id), $lo];
+    }
+    $D = function ($x) { return function_exists('nexv_hub_fa_digits') ? nexv_hub_fa_digits($x) : $x; };
+    $subs = [];
+    foreach ((array) get_terms(['taxonomy' => 'nexv_cat', 'hide_empty' => false, 'parent' => $t->term_id]) as $c) if (is_object($c) && in_array((int) $c->term_id, nexv_lp_brand_terms(), true)) $subs[] = $c;
+    $anc = array_reverse(get_ancestors($t->term_id, 'nexv_cat'));
+    $crumbs = [['ایکس اپل', home_url('/xapple/')]];
+    foreach ($anc as $a) { $at = get_term($a, 'nexv_cat'); $ak = array_search((int) $a, nexv_lp_brand_terms(), true); if ($at && !is_wp_error($at) && $ak !== false) $crumbs[] = [$at->name . ' در ایکس اپل', home_url('/xapple-' . $ak . '/')]; }
+    $crumbs[] = [$label . ' در ایکس اپل', home_url("/xapple-$slug/")];
+    $range = $min ? ('از ' . nexv_lp_money($min) . ($max > $min ? ' تا ' . nexv_lp_money($max) : '')) : '';
+    $sample = array_slice(array_column($rows, 0), 0, 3);
+    $intro = [
+        'در <b>ایکس اپل (XAPPLE)</b> بخشِ <b>' . esc_html($label) . '</b> ' . $D($n) . ' محصول داره' . ($range ? ' با قیمتِ ' . esc_html($range) : '') . '؛ از جمله ' . esc_html(implode('، ', $sample)) . '.',
+        $subs ? 'این بخش شاملِ ' . esc_html(implode('، ', array_map(function ($c) { return $c->name; }, array_slice($subs, 0, 8)))) . ' است؛ برای دیدنِ جزئیات روی هر زیرشاخه بزنید.' : 'همه‌ی کالاهای این بخش رو در جدولِ زیر با قیمتِ روز می‌بینید؛ روی هر کدوم بزنید تا مشخصات و گزینه‌ها رو ببینید.',
+        'خرید از ایکس اپل یعنی تستِ قبل از ارسال، فاکتورِ رسمی، پیگیریِ سفارش و ارسالِ سریع به سراسرِ ایران از تهران.',
+    ];
+    $tbl = '<h2>لیست ' . esc_html($label) . ' در ایکس اپل</h2><table><thead><tr><th>محصول</th><th>قیمت</th></tr></thead><tbody>';
+    foreach (array_slice($rows, 0, 80) as $r) $tbl .= '<tr><td><a href="' . esc_url($r[1]) . '">' . esc_html($r[0]) . '</a></td><td class="pr">' . esc_html($r[2] ? 'از ' . nexv_lp_money($r[2]) : 'تماس بگیرید') . '</td></tr>';
+    $tbl .= '</tbody></table>';
+    if ($n > 80) $tbl .= '<p>و ' . $D($n - 80) . ' محصولِ دیگه در <a href="' . esc_url(get_term_link($t)) . '">صفحه‌ی ' . esc_html($t->name) . '</a>.</p>';
+    if ($subs) { $tbl .= '<h2>زیرشاخه‌ها</h2><ul class="grid">'; foreach ($subs as $c) $tbl .= '<li><a href="' . esc_url(home_url('/xapple-' . array_search((int) $c->term_id, nexv_lp_brand_terms(), true) . '/')) . '">' . esc_html($c->name) . '<small>ایکس اپل</small></a></li>'; $tbl .= '</ul>'; }
+    $faq = [
+        ['قیمت ' . $label . ' در ایکس اپل چقدره؟', $range ? 'قیمتِ ' . $label . ' در ایکس اپل ' . $range . ' است (' . $D($priced) . ' محصول با قیمتِ اعلام‌شده).' : 'قیمت‌ها با تماس یا واتساپ اعلام می‌شن.'],
+        ['ایکس اپل چند مدل ' . $label . ' داره؟', 'در حالِ حاضر ' . $D($n) . ' محصول در این بخشِ ایکس اپل (XAPPLE) هست.'],
+        ['ارسالِ ' . $label . ' از ایکس اپل چطوره؟', 'سفارش در تهران معمولاً همون روز و به شهرهای دیگه با پست/تیپاکس ارسال می‌شه.'],
+    ];
+    $tl = get_term_link($t);
+    nexv_lp_render(['url' => home_url("/xapple-$slug/"),
+        'title' => $label . ' در ایکس اپل | خرید ' . $label . ' از XAPPLE',
+        'h1' => $label . ' — ایکس اپل (XAPPLE)',
+        'desc' => 'خرید ' . $label . ' از ایکس اپل (XAPPLE): ' . $D($n) . ' محصول' . ($range ? ' ' . $range : '') . '، با تستِ قبل از ارسال و ارسالِ سریع به سراسرِ ایران.',
+        'kw' => $label . ' ایکس اپل، ' . $label . ' XAPPLE، خرید ' . $label,
+        'intro' => $intro, 'faq' => $faq, 'body' => $tbl,
+        'items' => array_map(function ($r) { return [$r[0], $r[1]]; }, $rows),
+        'shop' => is_wp_error($tl) ? home_url('/') : $tl, 'shop_label' => 'دیدنِ ' . $t->name . ' در فروشگاه',
+        'crumbs' => $crumbs]);
+}
+
 function nexv_lp_all_urls() {
     $urls = [];
     foreach (array_keys(nexv_lp_keyword_pages()) as $k) $urls[] = home_url("/$k/");
+    foreach (array_keys(nexv_lp_brand_terms()) as $k) $urls[] = home_url("/xapple-$k/");
     foreach (array_keys(nexv_hub_parts()) as $p) if (nexv_lp_part_rows($p)) $urls[] = home_url("/iphone-$p-price/");
     return $urls;
 }
@@ -183,8 +306,9 @@ details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin
 }
 
 function nexv_lp_more_links($self) {
-    $links = [[home_url('/xapple/'), 'درباره XAPPLE'], [home_url('/iphone-parts/'), 'قطعات آیفون'], [home_url('/apple-parts/'), 'قطعات اپل'], [home_url('/original-iphone-parts/'), 'قطعات اورجینال آیفون'], [home_url('/iphone-parts-tehran/'), 'قطعات آیفون در تهران']];
+    $links = [[home_url('/xapple/'), 'درباره XAPPLE'], [home_url('/x-apple/'), 'X Apple (ایکس اپل)'], [home_url('/xapple-shop/'), 'فروشگاه ایکس اپل'], [home_url('/xapple-tehran/'), 'ایکس اپل تهران'], [home_url('/iphone-parts/'), 'قطعات آیفون'], [home_url('/apple-parts/'), 'قطعات اپل'], [home_url('/original-iphone-parts/'), 'قطعات اورجینال آیفون'], [home_url('/iphone-parts-tehran/'), 'قطعات آیفون در تهران']];
     foreach (nexv_hub_parts() as $ps => $p) $links[] = [home_url("/iphone-$ps-price/"), 'قیمت ' . $p['fa'] . ' آیفون'];
+    foreach ((array) get_terms(['taxonomy' => 'nexv_cat', 'hide_empty' => false, 'parent' => 0]) as $t) if (is_object($t) && ($bk = array_search((int) $t->term_id, nexv_lp_brand_terms(), true)) !== false) $links[] = [home_url('/xapple-' . $bk . '/'), $t->name . ' در ایکس اپل'];
     $h = '<h2>صفحه‌های مرتبط</h2><ul class="grid">';
     foreach ($links as $l) if (untrailingslashit($l[0]) !== untrailingslashit($self)) $h .= '<li><a href="' . esc_url($l[0]) . '">' . esc_html($l[1]) . '</a></li>';
     return $h . '</ul>';
@@ -207,7 +331,7 @@ function nexv_lp_cat_grid() {
     return $h . '</ul>';
 }
 function nexv_lp_org_schema() {
-    $alts = ['ایکس اپل', 'ایکس اپل', 'Xapple', 'XAPPLE.ir', 'فروشگاه اینترنتی ایکس اپل'];
+    $alts = ['ایکس اپل', 'ایکس‌اپل', 'X Apple', 'X-Apple', 'Xapple', 'xapple.shop', 'فروشگاه ایکس اپل', 'فروشگاه اینترنتی ایکس اپل'];
     $ig = 'https://www.instagram.com/xapple.shop';
     $logo = function_exists('nexv_logo_url') ? nexv_logo_url() : '';
     return [
@@ -232,9 +356,15 @@ add_action('parse_request', function () {
     if (isset($kw[$path])) {
         $p = $kw[$path];
         $body = '<h2>لیست قیمت قطعات بر اساس مدل آیفون</h2>' . nexv_lp_model_grid() . '<h2>دسته‌بندی قطعات</h2>' . nexv_lp_cat_grid();
+        if (in_array($path, ['xapple', 'x-apple', 'xapple-shop'], true)) {
+            $body .= '<h2>همه‌ی بخش‌های ایکس اپل</h2><ul class="grid">';
+            foreach (nexv_lp_brand_terms() as $bs => $bid) { $bt = get_term($bid, 'nexv_cat'); if ($bt && !is_wp_error($bt)) $body .= '<li><a href="' . esc_url(home_url("/xapple-$bs/")) . '">' . esc_html($bt->name) . '<small>ایکس اپل</small></a></li>'; }
+            $body .= '</ul>';
+        }
         nexv_lp_render(['url' => home_url("/$path/"), 'title' => $p['title'], 'h1' => $p['h1'], 'desc' => $p['desc'], 'kw' => $p['kw'],
-            'intro' => $p['intro'], 'faq' => $p['faq'], 'body' => $body, 'crumbs' => [[$p['h1'], home_url("/$path/")]], 'org' => $path === 'xapple']);
+            'intro' => $p['intro'], 'faq' => $p['faq'], 'body' => $body, 'crumbs' => [[$p['h1'], home_url("/$path/")]], 'org' => in_array($path, ['xapple', 'x-apple'], true)]);
     }
+    if (preg_match('#^xapple-([a-z0-9-]+)$#', $path, $bm)) nexv_lp_brand_page($bm[1]);
     if (!preg_match('#^iphone-([a-z-]+)-price$#', $path, $mm)) return;
     $parts = nexv_hub_parts();
     $ps = $mm[1];

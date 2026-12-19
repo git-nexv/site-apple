@@ -108,7 +108,7 @@ function nexv_cat_seed_article($it, $file) {
 /* فهرستِ اسلاگ‌هایی که مالک نمی‌خواد (۲۴ آذر: گیمینگ، ساعت/مچ‌بندِ هوشمندِ غیرِ اپل، مودم، و کالاهای غیرِ اپلیِ غیرِ اکسسوری) */
 function nexv_cat_seed_skip() {
     static $s = null;
-    if ($s === null) { $f = get_template_directory() . '/seed/catalog-skip.json'; $s = is_file($f) ? array_flip((array) json_decode((string) file_get_contents($f), true)) : []; }
+    if ($s === null) { $s = []; foreach ((array) glob(get_template_directory() . '/seed/catalog-skip*.json') as $f) $s += array_flip((array) json_decode((string) file_get_contents($f), true)); }
     return $s;
 }
 function nexv_cat_seed_one($it, $file) {
@@ -391,3 +391,27 @@ add_action('shutdown', function () {
     if (function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products', 'categories']);
     delete_transient('nexv_cat_skip_lock');
 }, 992);
+
+/* یک‌بار (۲۹ آذر): لوازمِ جانبیِ برندهای دیگه که به هیچ محصولِ اپل ربط ندارن (اسپیکر، هدفون، هولدر، فلش و ...؛ seed/catalog-skip-2026-12-19-offbrand.json) به زباله‌دان (قابلِ برگشت) */
+add_action('shutdown', function () {
+    if (get_option('nexv_cat_skip_v2') || get_transient('nexv_cat_skip2_lock')) return;
+    if (function_exists('fastcgi_finish_request')) { set_transient('nexv_cat_skip2_lock', 1, 300); @fastcgi_finish_request(); }
+    elseif (function_exists('litespeed_finish_request')) { set_transient('nexv_cat_skip2_lock', 1, 300); @litespeed_finish_request(); }
+    elseif (!is_admin()) return;
+    global $wpdb; $n = 0;
+    $f = get_template_directory() . '/seed/catalog-skip-2026-12-19-offbrand.json';
+    foreach ((array) json_decode((string) @file_get_contents($f), true) as $slug) {
+        $ids = $wpdb->get_col($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'nexv_product' AND post_status = 'publish' AND post_name = %s", (string) $slug));
+        foreach ($ids as $id) { if (get_post_meta((int) $id, '_nexv_cat_src', true) === '') continue; wp_trash_post((int) $id); update_post_meta((int) $id, '_nexv_offbrand', 1); $n++; }
+    }
+    foreach ((array) get_terms(['taxonomy' => 'nexv_cat', 'hide_empty' => false]) as $t) {
+        if (is_wp_error($t) || !is_object($t)) continue;
+        if (get_term_children($t->term_id, 'nexv_cat')) continue;
+        $root = get_ancestors($t->term_id, 'nexv_cat'); $root = $root ? get_term(end($root), 'nexv_cat') : null;
+        if (!$root || is_wp_error($root) || $root->name !== 'لوازم جانبی') continue;
+        if (!get_posts(['post_type' => 'nexv_product', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'tax_query' => [['taxonomy' => 'nexv_cat', 'terms' => $t->term_id]]])) wp_delete_term($t->term_id, 'nexv_cat');
+    }
+    update_option('nexv_cat_skip_v2', $n, false);
+    if (function_exists('nexv_pub_cache_clear')) nexv_pub_cache_clear(['products', 'categories']);
+    delete_transient('nexv_cat_skip2_lock');
+}, 994);
