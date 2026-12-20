@@ -565,6 +565,23 @@ footer{border-top:1px solid var(--border); padding:24px 0 12px;}
   color:var(--text); font-size:14px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;
 }
 .inv-qty span{min-width:18px; text-align:center; font-size:13px;}
+.pay-card-box{border:1px solid var(--border); border-radius:14px; background:var(--bg-elev-2); margin-bottom:14px; overflow:hidden;}
+.pay-card-head{width:100%; display:flex; justify-content:space-between; align-items:center; padding:13px 14px; background:none; border:none; color:var(--text); font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;}
+.pay-card-arrow{transition:transform .2s;}
+.pay-card-box.open .pay-card-arrow{transform:rotate(180deg);}
+.pay-card-body{display:none; padding:0 14px 14px;}
+.pay-card-box.open .pay-card-body{display:block;}
+.pay-card-box.open{border-color:var(--accent);}
+.pay-card-amount{font-size:13.5px; margin-bottom:10px;}
+.pay-card-amount b{color:var(--accent); font-size:15px;}
+.pay-card-info{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; border-radius:14px; padding:14px 16px;}
+.pay-card-info .pc-label{font-size:11.5px; opacity:.85; margin:8px 0 4px;}
+.pay-card-info .pc-label:first-child{margin-top:0;}
+.pay-card-info .pc-row{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.pay-card-info .pc-num{direction:ltr; font-weight:700; font-size:17px; letter-spacing:1.5px;}
+.pay-card-info .pc-sheba{font-size:13px; letter-spacing:.5px;}
+.pay-card-info .pc-copy{flex-shrink:0; width:32px; height:32px; border-radius:10px; background:rgba(255,255,255,.18); border:none; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.pay-card-note{font-size:12.5px; color:var(--text-dim); margin:10px 0;}
 .ship-option{
   display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-radius:12px;
   border:1px solid var(--border); background:var(--bg-elev-2); cursor:pointer; transition:border-color .2s ease;
@@ -2372,12 +2389,25 @@ body{ animation:nexvEnter .38s var(--ease-out) both; }
   </div>
 </div>
 
+<!-- هشدارِ اجباری قبل از خرید -->
+<div class="overlay" id="preCheckoutOverlay">
+  <div class="modal modal-account" style="max-width:420px; text-align:center;">
+    <div style="font-size:40px; line-height:1; margin-bottom:10px;">⚠️</div>
+    <h2>قبل از خرید با پشتیبانی هماهنگ کنید</h2>
+    <p class="modal-sub" style="line-height:2;">لطفاً قبل از خرید حتماً با پشتیبانی صحبت کنید و از <b>موجودی</b> و <b>قیمتِ صحیحِ</b> کالا مطمئن شوید، سپس با هماهنگیِ پشتیبانی خرید را انجام دهید.</p>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
+      <button type="button" class="btn btn-primary" id="preCheckoutOk" style="width:100%; justify-content:center;">متوجه شدم، ادامه‌ی خرید</button>
+      <button type="button" class="btn btn-ghost" id="preCheckoutCancel" style="width:100%; justify-content:center;">بازگشت</button>
+    </div>
+  </div>
+</div>
+
 <!-- Payment (کارت‌به‌کارت) Modal -->
 <div class="overlay" id="paymentOverlay">
   <div class="modal modal-account">
     <button class="modal-close" id="paymentClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2>تسویه‌ی سفارش</h2>
-    <p class="modal-sub">مبلغ زیر را به شماره کارت زیر واریز (کارت‌به‌کارت) کنید و سپس تصویر رسید را ارسال نمایید.</p>
+    <p class="modal-sub">روش ارسال و روش پرداخت را انتخاب کنید.</p>
 
     <div id="paymentInvoice" style="background:var(--bg-elev-2); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin:14px 0; font-size:13.5px;"></div>
 
@@ -2386,27 +2416,33 @@ body{ animation:nexvEnter .38s var(--ease-out) both; }
       <div id="shippingOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
 
-    <div style="background:linear-gradient(135deg,var(--accent),var(--accent-2)); border-radius:16px; padding:18px; color:#fff; margin-bottom:16px;">
-      <div style="font-size:12px; opacity:.85; margin-bottom:6px;">شماره کارت</div>
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <span id="paymentCardNumber" style="font-size:19px; font-weight:700; letter-spacing:2px; direction:ltr;">6219 8619 7325 7503</span>
-        <button type="button" id="paymentCardCopyBtn" aria-label="کپی شماره کارت" style="flex-shrink:0; width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,.18); border:none; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px;"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        </button>
+    <div style="font-weight:700; font-size:13.5px; margin-bottom:10px;">روش پرداخت</div>
+    <div class="pay-card-box" id="payCardBox">
+      <button type="button" class="pay-card-head" id="payCardToggle" aria-expanded="false">
+        <span>💳 کارت به کارت / شبا به شبا</span><span class="pay-card-arrow">▾</span>
+      </button>
+      <div class="pay-card-body">
+        <div class="pay-card-amount">مبلغ دقیقِ واریز: <b id="payCardAmount">—</b></div>
+        <div class="pay-card-info">
+          <div class="pc-label">شماره کارت</div>
+          <div class="pc-row"><span id="paymentCardNumber" class="pc-num">6219 8613 1131 1780</span><button type="button" class="pc-copy" data-copy="6219861311311780" data-msg="شماره کارت کپی شد." aria-label="کپی شماره کارت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px; height:15px;"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+          <div class="pc-label">شماره شبا</div>
+          <div class="pc-row"><span class="pc-num pc-sheba">IR24 0560 6118 2703 5759 7260 01</span><button type="button" class="pc-copy" data-copy="IR240560611827035759726001" data-msg="شماره شبا کپی شد." aria-label="کپی شماره شبا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px; height:15px;"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+          <div class="pc-label">به‌نام</div>
+          <div style="font-size:14.5px; font-weight:600;">علی شباب</div>
+        </div>
+        <p class="pay-card-note">بعد از واریز، تصویرِ رسید را اینجا بارگذاری کنید و سپس «پرداخت» را بزنید.</p>
+        <input type="file" id="receiptInput" accept="image/*" style="display:none;">
+        <button type="button" class="btn btn-ghost" id="receiptPickBtn" style="width:100%; justify-content:center;">📎 بارگذاری عکس رسید</button>
+        <div id="receiptPreviewWrap" style="display:none; margin-top:10px; text-align:center;">
+          <img id="receiptPreview" style="max-width:100%; max-height:180px; border-radius:12px; border:1px solid var(--border);">
+        </div>
       </div>
-      <div style="font-size:12px; opacity:.85; margin-top:12px;">به‌نام</div>
-      <div style="font-size:14.5px; font-weight:600;">علی شباب</div>
     </div>
 
-    <input type="file" id="receiptInput" accept="image/*" style="display:none;">
-    <button type="button" class="btn btn-ghost" id="receiptPickBtn" style="width:100%; justify-content:center; margin-bottom:10px;">📎 ارسال رسید پرداخت</button>
-    <div id="receiptPreviewWrap" style="display:none; margin-bottom:12px; text-align:center;">
-      <img id="receiptPreview" style="max-width:100%; max-height:180px; border-radius:12px; border:1px solid var(--border);">
-    </div>
-
-    <button type="button" class="submit-btn btn btn-primary" id="paymentSubmit" style="width:100%; justify-content:center;" disabled>
+    <button type="button" class="submit-btn btn btn-primary" id="paymentSubmit" style="width:100%; justify-content:center;">
       <span class="spinner"></span>
-      <span class="btn-text">ثبت نهایی سفارش</span>
+      <span class="btn-text">پرداخت</span>
     </button>
   </div>
 </div>
@@ -4648,7 +4684,18 @@ document.getElementById('accountLogoutBtn').addEventListener('click', ()=>{
 /* اگه سبد خرید پر باشه ولی اطلاعات هویتی/آدرس کاربر ناقص باشه، اجازه‌ی ادامه‌ی
    خرید داده نمی‌شه و کاربر خودکار به قسمت «حساب کاربری» برای تکمیل اطلاعات
    هدایت می‌شه (اول اطلاعات شخصی، بعد آدرس)؛ محصولات داخل سبد خرید هم دست‌نخورده باقی می‌مونن. */
+/* هشدارِ اجباری: قبل از ادامه‌ی خرید مشتری باید تأیید کنه که با پشتیبانی هماهنگ می‌کنه */
+const preCheckoutOverlay = document.getElementById('preCheckoutOverlay');
 document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+  if(!Object.keys(cart).length){ showToast('سبد خرید شما خالی است.'); return; }
+  preCheckoutOverlay.classList.add('open');
+});
+document.getElementById('preCheckoutCancel').addEventListener('click', ()=> preCheckoutOverlay.classList.remove('open'));
+document.getElementById('preCheckoutOk').addEventListener('click', ()=>{
+  preCheckoutOverlay.classList.remove('open');
+  proceedCheckout();
+});
+function proceedCheckout(){
   const user = currentUser();
   if(!user){
     closeDrawer();
@@ -4672,7 +4719,7 @@ document.getElementById('checkoutBtn').addEventListener('click', ()=>{
     accountOverlay.classList.add('open');
     lockBodyScroll();
   }
-});
+}
 
 /* ---------------- Payment (کارت‌به‌کارت) ---------------- */
 /* چهار روش ارسال: فقط پست هزینه‌ی مشخص و پیش‌پرداخت‌شونده داره؛ بقیه «پس‌کرایه»ان
@@ -4715,6 +4762,7 @@ function renderPaymentInvoice(){
   const shippingFee = currentShippingFee();
   const grandTotal = itemsTotal + shippingFee;
   const shipMethod = SHIPPING_METHODS.find(x => x.id === selectedShippingMethod);
+  document.getElementById('payCardAmount').textContent = fmt(grandTotal) + ' تومان' + (shipMethod && shipMethod.codLabel ? ' (هزینه‌ی ارسال ' + shipMethod.codLabel + ')' : '');
 
   document.getElementById('paymentInvoice').innerHTML = items.map(it =>
     `<div class="inv-line">
@@ -4761,7 +4809,8 @@ function openPayment(address){
   receiptDataUrl = null;
   document.getElementById('receiptPreviewWrap').style.display = 'none';
   receiptInput.value = '';
-  paymentSubmit.disabled = true;
+  paymentSubmit.disabled = false;
+  document.getElementById('payCardBox').classList.remove('open');
   paymentOverlay.classList.add('open');
   lockBodyScroll();
 }
@@ -4769,10 +4818,14 @@ function closePayment(){ paymentOverlay.classList.remove('open'); unlockBodyScro
 document.getElementById('paymentClose').addEventListener('click', closePayment);
 paymentOverlay.addEventListener('click', e=>{ if(e.target===paymentOverlay) closePayment(); });
 
-document.getElementById('paymentCardCopyBtn').addEventListener('click', function(){
-  const num = document.getElementById('paymentCardNumber').textContent.replace(/\s/g,'');
-  navigator.clipboard?.writeText(num).then(()=> showToast('شماره کارت کپی شد.')).catch(()=>{});
+document.getElementById('payCardToggle').addEventListener('click', function(){
+  const box = document.getElementById('payCardBox');
+  box.classList.toggle('open');
+  this.setAttribute('aria-expanded', box.classList.contains('open') ? 'true' : 'false');
 });
+document.querySelectorAll('#payCardBox .pc-copy').forEach(b => b.addEventListener('click', ()=>{
+  navigator.clipboard?.writeText(b.dataset.copy).then(()=> showToast(b.dataset.msg)).catch(()=>{});
+}));
 
 document.getElementById('receiptPickBtn').addEventListener('click', ()=> receiptInput.click());
 receiptInput.addEventListener('change', ()=>{
@@ -4786,6 +4839,7 @@ receiptInput.addEventListener('change', ()=>{
     document.getElementById('receiptPreview').src = url;
     document.getElementById('receiptPreviewWrap').style.display = 'block';
     paymentSubmit.disabled = false;
+    showToast('رسید بارگذاری شد؛ حالا «پرداخت» را بزنید.');
   };
   const reader = new FileReader();
   reader.onload = ()=>{
@@ -4809,7 +4863,9 @@ receiptInput.addEventListener('change', ()=>{
 
 paymentSubmit.addEventListener('click', ()=>{
   const user = currentUser();
-  if(!user || !receiptDataUrl || !selectedShipAddress) return;
+  if(!user || !selectedShipAddress) return;
+  /* درگاهِ آنلاین هنوز نداریم: بدونِ رسیدِ کارت‌به‌کارت، «پرداخت» فقط همین پیام رو می‌ده */
+  if(!receiptDataUrl){ showToast('درگاه پرداخت موقتاً در دسترس نیست. می‌توانید از «کارت به کارت / شبا به شبا» استفاده کنید.'); return; }
   const items = cartLineItems();
   if(!items.length){ showToast('سبد خرید شما خالی است.'); return; }
   const itemsTotal = items.reduce((s,it)=>s + it.price*it.qty, 0);
@@ -4833,7 +4889,7 @@ paymentSubmit.addEventListener('click', ()=>{
       updateCartUI();
       closePayment();
       selectedShipAddress = null;
-      showToast('سفارش شما با موفقیت ثبت شد؛ به‌زودی با شما تماس گرفته می‌شود. 🎉');
+      showToast('پرداختِ کارت‌به‌کارتِ شما ثبت و سفارش تأیید شد؛ به‌زودی با شما تماس گرفته می‌شود. 🎉');
     }else{
       showToast(data.error || 'ثبت سفارش ممکن نشد.');
     }
