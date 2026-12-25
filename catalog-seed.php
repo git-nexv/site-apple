@@ -119,6 +119,7 @@ function nexv_cat_seed_one($it, $file) {
     $title = sanitize_text_field((string) ($it['title'] ?? ''));
     if ($slug === '' || $title === '' || !preg_match('/^[a-z0-9\-]+$/', $slug)) return 0;
     $ts = defined('NEXV_PRICE_SEED_DATE') ? strtotime(NEXV_PRICE_SEED_DATE . ' 12:00:00') : time();
+    if (!empty($it['fresh'])) $ts = time();   /* قیمتی که خودِ مالک داده = به‌روز، نه «تأییدنشده» */
     $alt = trim(explode('|', $title)[0]);
     $pid = (int) $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'nexv_product' AND post_name = %s AND post_status IN ('publish','draft','pending','private','future') LIMIT 1", $slug));
     $groups = array_values(array_filter((array) ($it['groups'] ?? []), function ($g) { return !empty($g['label']) && !empty($g['options']); }));
