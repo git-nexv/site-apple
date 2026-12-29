@@ -16,9 +16,45 @@ function nexv_lp_money($n) {
     return $n > 0 ? nexv_hub_fa_digits(number_format($n)) . ' تومان' : 'تماس بگیرید';
 }
 
+function nexv_lp_compare_parts($models, $part) {
+    $specs = nexv_hub_models();
+    $html = '<h2>مشخصات و قیمت قطعات</h2>';
+    foreach ($models as $slug) {
+        $model = $specs[$slug];
+        $spec = $part === 'display' ? $model['display'] : nexv_hub_fa_digits($model['battery']) . ' میلی‌آمپرساعت (ظرفیت اسمی تقریبی)';
+        $html .= '<h3>' . esc_html($model['fa'] . ' · ' . $spec) . '</h3>';
+        $items = nexv_hub_filter_part(nexv_hub_products($slug), $part);
+        if (!$items) {
+            $html .= '<p>برای بررسی موجودی این مدل تماس بگیرید.</p>';
+            continue;
+        }
+        $html .= '<ul class="grid">';
+        foreach ($items as $item) {
+            $price = $item['min'] ? 'از ' . nexv_lp_money($item['min']) : 'استعلام قیمت';
+            $html .= '<li><a href="' . esc_url($item['url']) . '">' . esc_html($item['title']) . '<small>' . esc_html($price) . '</small></a></li>';
+        }
+        $html .= '</ul>';
+    }
+    return $html;
+}
+
 function nexv_lp_keyword_pages() {
     $site = 'XAPPLE';
     return [
+        'iphone-11-vs-12-display' => [
+            'title' => 'مقایسه قیمت نمایشگر آیفون ۱۱ و ۱۲ | ایکس اپل', 'h1' => 'مقایسه قیمت نمایشگر آیفون ۱۱ و ۱۲',
+            'desc' => 'هر دو گوشی صفحه ۶٫۱ اینچی دارند، اما آیفون ۱۱ از LCD و آیفون ۱۲ از OLED استفاده می‌کند. موقع مقایسه قیمت، نوع پنل جایگزین را هم بپرسید.', 'kw' => 'مقایسه قیمت نمایشگر آیفون ۱۱ و ۱۲',
+            'intro' => ['هر دو گوشی صفحه ۶٫۱ اینچی دارند، اما آیفون ۱۱ از LCD و آیفون ۱۲ از OLED استفاده می‌کند. موقع مقایسه قیمت، نوع پنل جایگزین را هم بپرسید.'],
+            'faq' => [['اگر فقط شیشه ترک خورده باشد چه قطعه‌ای لازم است؟', 'اگر تصویر و لمس سالم‌اند، پیش از خرید مجموعه کامل، امکان تعویض شیشه را با تعمیرکار بررسی کنید. هزینه شیشه را با قیمت پنل کامل مقایسه نکنید.']],
+            'models' => ['iphone-11', 'iphone-12'], 'part' => 'display',
+        ],
+        'iphone-13-vs-13-pro-battery' => [
+            'title' => 'مقایسه باتری آیفون ۱۳ و ۱۳ پرو | ایکس اپل', 'h1' => 'مقایسه باتری آیفون ۱۳ و ۱۳ پرو',
+            'desc' => 'باتری آیفون ۱۳ و ۱۳ پرو را فقط بر اساس اندازه صفحه انتخاب نکنید. هنگام استعلام، مدل دقیق و نوع باتری پیشنهادی را بگویید و شرایط ضمانت هر گزینه را بپرسید.', 'kw' => 'مقایسه باتری آیفون ۱۳ و ۱۳ پرو',
+            'intro' => ['باتری آیفون ۱۳ و ۱۳ پرو را فقط بر اساس اندازه صفحه انتخاب نکنید. هنگام استعلام، مدل دقیق و نوع باتری پیشنهادی را بگویید و شرایط ضمانت هر گزینه را بپرسید.'],
+            'faq' => [['چطور مدل گوشی را قبل از سفارش پیدا کنم؟', 'در تنظیمات، بخش General و سپس About را باز کنید. عبارت Model Name مشخص می‌کند گوشی آیفون ۱۳ است یا ۱۳ پرو. نیازی به ارسال شماره سریال نیست.']],
+            'models' => ['iphone-13', 'iphone-13-pro'], 'part' => 'battery',
+        ],
         'xapple' => [
             'title' => 'XAPPLE (ایکس اپل) | فروشگاه اینترنتی قطعات اورجینال اپل',
             'h1'    => 'XAPPLE | ایکس اپل — فروشگاه آنلاین قطعات آیفون، آیپد و اپل واچ',
@@ -309,6 +345,9 @@ function nexv_lp_more_links($self) {
     $links = [[home_url('/xapple/'), 'درباره XAPPLE'], [home_url('/x-apple/'), 'X Apple (ایکس اپل)'], [home_url('/xapple-shop/'), 'فروشگاه ایکس اپل'], [home_url('/xapple-tehran/'), 'ایکس اپل تهران'], [home_url('/iphone-parts/'), 'قطعات آیفون'], [home_url('/apple-parts/'), 'قطعات اپل'], [home_url('/original-iphone-parts/'), 'قطعات اورجینال آیفون'], [home_url('/iphone-parts-tehran/'), 'قطعات آیفون در تهران']];
     foreach (nexv_hub_parts() as $ps => $p) $links[] = [home_url("/iphone-$ps-price/"), 'قیمت ' . $p['fa'] . ' آیفون'];
     foreach ((array) get_terms(['taxonomy' => 'nexv_cat', 'hide_empty' => false, 'parent' => 0]) as $t) if (is_object($t) && ($bk = array_search((int) $t->term_id, nexv_lp_brand_terms(), true)) !== false) $links[] = [home_url('/xapple-' . $bk . '/'), $t->name . ' در ایکس اپل'];
+    foreach (nexv_lp_keyword_pages() as $slug => $page) {
+        if (isset($page['part'])) $links[] = [home_url("/$slug/"), $page['h1']];
+    }
     $h = '<h2>صفحه‌های مرتبط</h2><ul class="grid">';
     foreach ($links as $l) if (untrailingslashit($l[0]) !== untrailingslashit($self)) $h .= '<li><a href="' . esc_url($l[0]) . '">' . esc_html($l[1]) . '</a></li>';
     return $h . '</ul>';
@@ -331,14 +370,14 @@ function nexv_lp_cat_grid() {
     return $h . '</ul>';
 }
 function nexv_lp_org_schema() {
-    $alts = ['ایکس اپل', 'ایکس‌اپل', 'X Apple', 'X-Apple', 'Xapple', 'xapple.shop', 'فروشگاه ایکس اپل', 'فروشگاه اینترنتی ایکس اپل'];
+    $alts = ['XAPPLE', 'ایکس‌اپل', 'X Apple', 'X-Apple', 'Xapple', 'xapple.shop', 'فروشگاه ایکس اپل', 'فروشگاه اینترنتی ایکس اپل'];
     $ig = 'https://www.instagram.com/xapple.shop';
     $logo = function_exists('nexv_logo_url') ? nexv_logo_url() : '';
     return [
-        ['@type' => 'WebSite', '@id' => home_url('/#website'), 'url' => home_url('/'), 'name' => 'XAPPLE', 'alternateName' => $alts, 'inLanguage' => 'fa-IR',
+        ['@type' => 'WebSite', '@id' => home_url('/#website'), 'url' => home_url('/'), 'name' => 'ایکس اپل', 'alternateName' => $alts, 'inLanguage' => 'fa-IR',
          'publisher' => ['@id' => home_url('/#organization')],
          'potentialAction' => ['@type' => 'SearchAction', 'target' => home_url('/?nexv_search={search_term_string}'), 'query-input' => 'required name=search_term_string']],
-        ['@type' => ['Organization', 'Store'], '@id' => home_url('/#organization'), 'name' => 'XAPPLE', 'alternateName' => $alts, 'url' => home_url('/'),
+        ['@type' => ['Organization', 'Store'], '@id' => home_url('/#organization'), 'name' => 'ایکس اپل', 'alternateName' => $alts, 'url' => home_url('/'),
          'logo' => $logo, 'image' => $logo, 'telephone' => (string) get_theme_mod('nexv_contact_phone', '09104750001'),
          'description' => 'فروشگاه اینترنتی قطعات اورجینال اپل؛ قطعات آیفون، آیپد و اپل واچ.',
          'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'تهران', 'addressRegion' => 'تهران', 'addressCountry' => 'IR'],
@@ -355,7 +394,8 @@ add_action('parse_request', function () {
     $kw = nexv_lp_keyword_pages();
     if (isset($kw[$path])) {
         $p = $kw[$path];
-        $body = '<h2>لیست قیمت قطعات بر اساس مدل آیفون</h2>' . nexv_lp_model_grid() . '<h2>دسته‌بندی قطعات</h2>' . nexv_lp_cat_grid();
+        $body = isset($p['part']) ? nexv_lp_compare_parts($p['models'], $p['part'])
+            : '<h2>لیست قیمت قطعات بر اساس مدل آیفون</h2>' . nexv_lp_model_grid() . '<h2>دسته‌بندی قطعات</h2>' . nexv_lp_cat_grid();
         if (in_array($path, ['xapple', 'x-apple', 'xapple-shop'], true)) {
             $body .= '<h2>همه‌ی بخش‌های ایکس اپل</h2><ul class="grid">';
             foreach (nexv_lp_brand_terms() as $bs => $bid) { $bt = get_term($bid, 'nexv_cat'); if ($bt && !is_wp_error($bt)) $body .= '<li><a href="' . esc_url(home_url("/xapple-$bs/")) . '">' . esc_html($bt->name) . '<small>ایکس اپل</small></a></li>'; }
@@ -421,8 +461,8 @@ add_action('wp_loaded', function () {
 /* صفحه‌ی اصلی: عنوان/توضیحِ سئو + اسم‌های دیگه‌ی برند در اسکیمای Rank Math */
 /* روشِ «تغییر عنوان» اینماد: عنوانِ صفحه‌ی اصلی موقتاً دقیقاً همون کد (تا آخرِ ۹ آذر ۱۴۰۵)، بعد خودکار برمی‌گرده */
 function nexv_enamad_title_active() { return defined('NEXV_ENAMAD_CODE') && time() < strtotime('2026-11-30 23:59:59 Asia/Tehran'); }
-function nexv_lp_home_title() { return nexv_enamad_title_active() ? NEXV_ENAMAD_CODE : 'XAPPLE (ایکس اپل) | فروشگاه قطعات اورجینال آیفون، آیپد و اپل واچ'; }
-function nexv_lp_home_desc() { return 'XAPPLE (ایکس اپل)؛ خرید آنلاین قطعات اورجینال آیفون، آیپد و اپل واچ — ال سی دی، باتری، دوربین، فیس آیدی، برد و قاب — با قیمت روز، تست قبل از ارسال و ارسال سریع.'; }
+function nexv_lp_home_title() { return nexv_enamad_title_active() ? NEXV_ENAMAD_CODE : 'ایکس اپل (XAPPLE) | فروشگاه قطعات اورجینال آیفون، آیپد و اپل واچ'; }
+function nexv_lp_home_desc() { return 'ایکس اپل (XAPPLE)؛ خرید آنلاین قطعات اورجینال آیفون، آیپد و اپل واچ — ال سی دی، باتری، دوربین، فیس آیدی، برد و قاب — با قیمت روز، تست قبل از ارسال و ارسال سریع.'; }
 add_filter('rank_math/frontend/title', function ($t) { return (function_exists('is_front_page') && is_front_page()) ? nexv_lp_home_title() : $t; }, 100);
 add_filter('rank_math/frontend/description', function ($d) { return (function_exists('is_front_page') && is_front_page()) ? nexv_lp_home_desc() : $d; }, 100);
 add_filter('rank_math/json_ld', function ($data) {
@@ -431,8 +471,12 @@ add_filter('rank_math/json_ld', function ($data) {
     foreach ($data as $k => $e) {
         if (!is_array($e) || empty($e['@type'])) continue;
         $types = (array) $e['@type'];
-        if (in_array('WebSite', $types, true)) { $data[$k]['alternateName'] = $mine[0]['alternateName']; }
+        if (in_array('WebSite', $types, true)) {
+            $data[$k]['name'] = $mine[0]['name'];
+            $data[$k]['alternateName'] = $mine[0]['alternateName'];
+        }
         elseif (array_intersect($types, ['Organization', 'Store', 'LocalBusiness', 'ElectronicsStore'])) {
+            $data[$k]['name'] = $mine[1]['name'];
             $data[$k]['alternateName'] = $mine[1]['alternateName'];
             $data[$k]['sameAs'] = array_values(array_unique(array_merge((array) ($e['sameAs'] ?? []), $mine[1]['sameAs'])));
         }

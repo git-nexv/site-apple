@@ -3277,8 +3277,8 @@ function nexv_favicon_tags() {
              . '<link rel="apple-touch-icon" href="' . esc_url(get_site_icon_url(180) . $v) . '">';
     }
     $t = '';
-    foreach ([16, 32, 48, 96, 192] as $px) {
-        $t .= '<link rel="icon" type="image/png" sizes="' . $px . 'x' . $px . '" href="' . esc_url(nexv_icon_url('icon-' . $px . '.png')) . '">';
+    foreach ([192, 96, 48, 32, 16] as $px) {
+        $t .= '<link rel="icon" type="image/png" sizes="' . $px . 'x' . $px . '" href="' . esc_url(get_template_directory_uri() . '/icons/icon-' . $px . '.png') . '">';
     }
     $t .= '<link rel="shortcut icon" href="' . esc_url(nexv_icon_url('favicon.ico')) . '">';
     $t .= '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url(nexv_icon_url('apple-touch-icon.png')) . '">';
