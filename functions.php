@@ -2857,6 +2857,13 @@ add_filter('wp_robots', function ($robots) {
 add_filter('rank_math/frontend/robots', function ($robots) {
     return $robots;
 }, 99);
+// Refresh only the cached article sitemap once after the URL filter changes.
+add_action('init', function () {
+    if (get_option('nexv_article_sitemap_unique_v1') || !is_callable(['\RankMath\Sitemap\Cache', 'invalidate_storage'])) return;
+    \RankMath\Sitemap\Cache::invalidate_storage('nexv_article');
+    update_option('nexv_article_sitemap_unique_v1', 1, false);
+}, 99);
+
 // Keep one XML entry per article URL within this sitemap response.
 add_filter('rank_math/sitemap/url', function ($xml, $url) {
     static $seen = [];
