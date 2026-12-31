@@ -951,6 +951,9 @@ footer{border-top:1px solid var(--border); padding:24px 0 12px;}
 }
 .pd-info h1{font-size:30px; margin:14px 0 10px;}
 .pd-info .spec{color:var(--text-dim); font-size:15px; margin-bottom:18px;}
+#pdPrice{flex-wrap:wrap; align-items:center;}
+#pdPrice .pd-call{display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 16px; border-radius:14px; background:var(--accent); color:#fff; font-size:14px; font-weight:700; text-decoration:none;}
+#pdPrice .pd-call:focus-visible{outline:2px solid var(--text); outline-offset:3px;}
 .pd-info .price{font-weight:800; color:var(--accent); display:flex; align-items:baseline; gap:6px; margin-bottom:22px;}
 .pd-info .price small{font-size:13px; font-weight:500; color:var(--text-dim);}
 /* تاریخِ آخرین به‌روزرسانیِ قیمت — فقط توی صفحه‌ی خودِ محصول، با یه چیپِ شیشه‌ایِ کوچیک */
@@ -2806,6 +2809,14 @@ const CONTACT_PHONE = window.NEXV_CONTACT_PHONE || '';
 const CALL_PRICE_HTML = CONTACT_PHONE
   ? `<a class="nexv-call-price" href="tel:${CONTACT_PHONE.replace(/[^0-9+]/g,'')}">برای دریافت قیمت تماس بگیرید</a>`
   : `<span class="nexv-call-price">برای دریافت قیمت تماس بگیرید</span>`;
+function productPriceHtml(value){
+  const number = CONTACT_PHONE.replace(/[^0-9+]/g,'');
+  const price = value ? fmt(value) + '<small>تومان</small>' : '';
+  if(!/^\+?\d{7,15}$/.test(number)) return price || 'استعلام قیمت';
+  const label = value ? 'تماس برای مشاوره خرید' : 'تماس برای قیمت و موجودی';
+  return price + `<a class="pd-call" href="tel:${number}">${label}</a>`;
+}
+
 /* اگه این صفحه برای نمایش یک محصولِ خاص باز شده (یا از طریق پیوند اختصاصی وردپرس،
    یا از طریق پارامتر داخلیِ nexv_view برای محصولات نمونه)، شناسه‌ی همون یک محصول
    اینجا مشخص می‌شه؛ در کل باقی اسکریپت باید فقط همون محصول رو نشون بده، نه گرید کامل. */
@@ -5665,7 +5676,7 @@ function renderSingleProduct(sp){
         ${badgesHtml(sp, true)}
         <h1><bdi>${sp.title}</bdi></h1>
         <p class="spec">${sp.spec || ''}</p>
-        <div class="price" id="pdPrice">${priceRange(sp).min ? fmt(priceRange(sp).min) + '<small>تومان</small>' : CALL_PRICE_HTML}</div>
+        <div class="price" id="pdPrice">${productPriceHtml(priceRange(sp).min)}</div>
         ${(priceRange(sp).min && sp.priceUpdated) ? `<div class="pd-price-updated" title="قیمت‌ها بر اساس نرخ روز به‌روزرسانی می‌شن">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
           <span>آخرین به‌روزرسانی قیمت: <b>${escHtml(sp.priceUpdated)}</b></span>
@@ -5752,7 +5763,7 @@ function renderSingleProduct(sp){
     if(!pdPriceEl) return;
     const { color, storage, extraVariants } = pdSelection();
     const value = priceFor(sp, color, storage, extraVariants);
-    const html = value ? fmt(value) + '<small>تومان</small>' : CALL_PRICE_HTML;
+    const html = productPriceHtml(value);
     if(pdPriceEl.innerHTML === html) return;
     pdPriceEl.innerHTML = html;
     pdPriceEl.classList.remove('price-changed');

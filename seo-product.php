@@ -84,6 +84,9 @@ function nexv_sp_info($pid) {
 function nexv_sp_seo_title($pid) {
     if (trim((string) get_post_meta($pid, 'rank_math_title', true)) !== '') return '';
     $i = nexv_sp_info($pid);
+    if (preg_match('/^جعبه آیفون/u', $i['full'])) {
+        return 'قیمت ' . $i['full'] . ' | خرید کارتن بدون گوشی | ' . nexv_sp_site();
+    }
     $t = 'خرید و قیمت ' . $i['full'];
     /* «(iPhone 13)» فقط وقتی خودِ نامِ انگلیسی پرانتز نداره («iPad Air (5th Gen)» دو پرانتزِ تودرتو می‌شد) */
     $withEn = ($i['devEn'] !== '' && strpos($i['devEn'], '(') === false) ? $t . ' (' . $i['devEn'] . ')' : $t;
@@ -92,6 +95,9 @@ function nexv_sp_seo_title($pid) {
 function nexv_sp_seo_desc($pid) {
     if (trim((string) get_post_meta($pid, 'rank_math_description', true)) !== '') return '';
     $i = nexv_sp_info($pid);
+    if (preg_match('/^جعبه آیفون/u', $i['full'])) {
+        return 'خرید ' . $i['full'] . ' بدون گوشی. برای استعلام قیمت کارتن، وضعیت ظاهری، وجود لیبل و محتویات داخل جعبه با ایکس اپل تماس بگیرید.';
+    }
     $P = $i['P'];
     $d = 'خرید ' . $i['full'] . ($i['devEn'] !== '' ? (strpos($i['devEn'], '(') === false ? ' (' . $i['devEn'] . ')' : '، ' . $i['devEn']) : '');
     if ($P && !empty($P['sym'])) $d .= ' برای رفعِ مشکلِ «' . $P['sym'][0] . '»';
@@ -177,7 +183,7 @@ function nexv_sp_head_fix($head, $pid = 0) {
             elseif (!$imgs) $head = preg_replace('#(<meta name="twitter:card" content=")[^"]*(")#', '$1summary$2', $head);   /* لوگو مربعیه، نه عکسِ بزرگ */
         }
     }
-    if ($i['price'] > 0) $head .= '<meta property="product:price:amount" content="' . (int) ($i['price'] * 10) . '"><meta property="product:price:currency" content="IRR"><meta property="product:availability" content="in stock"><meta property="product:brand" content="Apple">';
+    if ($i['price'] > 0) $head .= '<meta property="product:price:amount" content="' . (int) ($i['price'] * 10) . '"><meta property="product:price:currency" content="IRR"><meta property="product:brand" content="Apple">';
     return $head;
 }
 
@@ -379,9 +385,19 @@ function nexv_sp_schema($pid) {
     if ($i['devEn'] !== '' && $i['P']) $p['isAccessoryOrSparePartFor'] = ['@type' => 'Product', 'name' => 'Apple ' . $i['devEn'], 'alternateName' => $i['devFa'], 'brand' => ['@type' => 'Brand', 'name' => 'Apple']];
     $vp = function_exists('nexv_variant_prices') ? array_values((array) nexv_variant_prices($pid)) : [];
     $base = (int) get_post_meta($pid, '_nexv_price', true);
-    $all = array_filter(array_merge($vp, $base > 0 ? [$base] : []));
-    if ($all) $p['offers'] = ['@type' => 'AggregateOffer', 'priceCurrency' => 'IRR', 'lowPrice' => min($all) * 10, 'highPrice' => max($all) * 10, 'offerCount' => count($all),
-        'availability' => 'https://schema.org/InStock', 'itemCondition' => 'https://schema.org/NewCondition', 'url' => $i['url'], 'seller' => ['@id' => home_url('/#organization')]];
+    // A listed price alone does not establish stock or condition.
+    $all = array_values(array_filter(array_merge($vp, [$base]), static function ($value) {
+        return is_numeric($value) && $value > 0;
+    }));
+    if ($all) {
+        $offer = ['priceCurrency' => 'IRR', 'url' => $i['url']];
+        if (min($all) == max($all)) {
+            $offer += ['@type' => 'Offer', 'price' => min($all) * 10];
+        } else {
+            $offer += ['@type' => 'AggregateOffer', 'lowPrice' => min($all) * 10, 'highPrice' => max($all) * 10];
+        }
+        $p['offers'] = $offer;
+    }
     $graph = [$p];
     $items = [];
     foreach (nexv_sp_crumbs($pid) as $n => $c) $items[] = ['@type' => 'ListItem', 'position' => $n + 1, 'name' => $c[0], 'item' => $c[1]];
