@@ -2857,6 +2857,16 @@ add_filter('wp_robots', function ($robots) {
 add_filter('rank_math/frontend/robots', function ($robots) {
     return $robots;
 }, 99);
+// Keep one XML entry per article URL within this sitemap response.
+add_filter('rank_math/sitemap/url', function ($xml, $url) {
+    static $seen = [];
+    $loc = $url['loc'] ?? '';
+    if (!$xml || strpos($loc, home_url('/article/')) !== 0) return $xml;
+    if (isset($seen[$loc])) return '';
+    $seen[$loc] = true;
+    return $xml;
+}, 99, 2);
+
 add_filter('rank_math/sitemap/entry', function ($url, $type, $object) {
     if ($type === 'post' && $object instanceof WP_Post && $object->post_type === 'page'
         && in_array(urldecode($object->post_name), ['برگه-نمونه', 'sample-page'], true)) {

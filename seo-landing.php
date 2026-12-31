@@ -468,9 +468,19 @@ add_filter('rank_math/frontend/description', function ($d) { return (function_ex
 add_filter('rank_math/json_ld', function ($data) {
     if (!is_array($data)) return $data;
     $mine = nexv_lp_org_schema();
+    // Rank Math can link the storefront to its default Person publisher.
+    $person = home_url('/#person');
+    $front = is_front_page();
     foreach ($data as $k => $e) {
         if (!is_array($e) || empty($e['@type'])) continue;
         $types = (array) $e['@type'];
+        if ($front) {
+            foreach (['publisher', 'about'] as $field) {
+                if (($e[$field]['@id'] ?? '') === $person) {
+                    $data[$k][$field] = ['@id' => $mine[1]['@id']];
+                }
+            }
+        }
         if (in_array('WebSite', $types, true)) {
             $data[$k]['name'] = $mine[0]['name'];
             $data[$k]['alternateName'] = $mine[0]['alternateName'];

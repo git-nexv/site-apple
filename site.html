@@ -1173,10 +1173,10 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
    DYNAMIC DOCK — نوار پایینِ شناور به سبک اپل
    ===================================================================== */
 .nexv-dock{
-  --dock-h:46px; --dock-gap:8px; --spring:cubic-bezier(.3,1.35,.5,1);
+  --dock-h:52px; --dock-gap:8px; --spring:cubic-bezier(.3,1.35,.5,1);
   position:fixed; z-index:90; left:50%;
   bottom:calc(12px + env(safe-area-inset-bottom));
-  width:min(264px, calc(100vw - 20px));
+  width:min(316px, calc(100vw - 20px));
   transform:translate(-50%, var(--kb, 0px));
   display:flex; align-items:center; gap:var(--dock-gap);
   direction:ltr; font-family:'Vazirmatn', sans-serif;
@@ -1207,12 +1207,12 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
   font-family:inherit; font-size:11px; font-weight:600; line-height:1; letter-spacing:0;
   transition:color .25s ease, opacity .3s ease, transform .45s var(--spring);
 }
-.dock-item svg{width:21px; height:21px; transition:transform .35s var(--spring);}
+.dock-item svg{width:24px; height:24px; transition:transform .35s var(--spring);}
 .dock-item.active, .dock-item.under{color:var(--accent);}
 .dock-item.under svg{transform:scale(1.14);}
 .dock-item:focus-visible{outline:2px solid var(--accent); outline-offset:-4px;}
 .dock-item .dock-badge{
-  position:absolute; top:1px; left:calc(50% + 4px);
+  position:absolute; top:2px; left:calc(50% + 6px);
   min-width:17px; height:17px; padding:0 4px; border-radius:999px;
   background:var(--accent); color:#fff; font-size:10px; font-weight:700; line-height:17px; text-align:center;
   transform:scale(0); transition:transform .3s var(--spring);
@@ -1271,7 +1271,7 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
   opacity:0; pointer-events:none; transform:scale(.6);
   transition:opacity .25s ease, transform .45s var(--spring);
 }
-.dock-mini svg{width:21px; height:21px;}
+.dock-mini svg{width:24px; height:24px;}
 
 /* ---- جستجو ---- */
 .dock-search{
@@ -1283,7 +1283,7 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
   position:absolute; inset:0; z-index:2; border:0; background:none; border-radius:999px; color:var(--text);
 }
 .dock-search-ic{
-  position:absolute; top:50%; left:50%; width:21px; height:21px; color:var(--text); pointer-events:none;
+  position:absolute; top:50%; left:50%; width:24px; height:24px; color:var(--text); pointer-events:none;
   transform:translate(-50%, -50%);
   transition:left .6s var(--spring), width .3s ease, height .3s ease, color .25s ease;
 }
@@ -2563,11 +2563,11 @@ body{ animation:nexvEnter .38s var(--ease-out) both; }
       <svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M8 7V6a4 4 0 0 1 8 0v1h2.2a1 1 0 0 1 1 .92l.9 11.5A2.4 2.4 0 0 1 17.7 22H6.3a2.4 2.4 0 0 1-2.4-2.58l.9-11.5A1 1 0 0 1 5.8 7H8zm2 0h4V6a2 2 0 1 0-4 0v1z"/></svg>
       <b class="dock-badge" id="dockCartBadge">0</b>
     </button>
-    <button type="button" class="dock-item" data-act="home" aria-label="صفحه اصلی">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M11.3 2.4a1 1 0 0 1 1.4 0l8 7.4a1 1 0 0 1 .3.74V20a2 2 0 0 1-2 2h-4.4v-6.2H9.4V22H5a2 2 0 0 1-2-2v-9.46a1 1 0 0 1 .32-.73l7.98-7.4z"/></svg>
-    </button>
     <button type="button" class="dock-item" data-act="categories" aria-label="دسته‌بندی">
       <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/></svg>
+    </button>
+    <button type="button" class="dock-item" data-act="home" aria-label="صفحه اصلی">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M11.3 2.4a1 1 0 0 1 1.4 0l8 7.4a1 1 0 0 1 .3.74V20a2 2 0 0 1-2 2h-4.4v-6.2H9.4V22H5a2 2 0 0 1-2-2v-9.46a1 1 0 0 1 .32-.73l7.98-7.4z"/></svg>
     </button>
     <button type="button" class="dock-mini" id="dockMini" aria-label="بستن جستجو"></button>
   </nav>
